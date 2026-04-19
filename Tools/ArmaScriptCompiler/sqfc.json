@@ -1,0 +1,17 @@
+{
+	"inputDirs": [
+		"S:/repos/games/Arma3/A3-Antistasi-Ultimate-Moosehound/A3A/addons"
+	],
+	"includePaths": [
+		"S:/repos/games/Arma3/A3-Antistasi-Ultimate-Moosehound/include"
+	],
+	"excludeList": [],
+	"outputDir": "S:/repos/games/Arma3/A3-Antistasi-Ultimate-Moosehound",
+	"workerThreads": 4,
+	"rootPathMappings": [
+		["S:/repos/games/Arma3/A3-Antistasi-Ultimate-Moosehound", "/"]
+	],
+	"logging": {
+		"verbose": false
+	}
+}
