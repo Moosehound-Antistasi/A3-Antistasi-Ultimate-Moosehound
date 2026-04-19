@@ -1,3 +1,6 @@
+#include "defines.inc"
+FIX_LINE_NUMBERS()
+
 /*
     Author: [Håkon]
     [Description]
@@ -24,6 +27,7 @@ if (_vehUID isEqualTo -1) exitWith {["STR_HR_GRG_Feedback_confirm_NullSelection"
 private _fnc_placed = {
     params ["_veh"];
 
+	ServerInfo_3("FUEL DEBUG | _veh: %1 | isNull _veh: %2 | HR_GRG_ServiceDisabled_Refuel: %3", _veh, isNull _veh, HR_GRG_ServiceDisabled_Refuel);
     if (!isNull _veh && !HR_GRG_ServiceDisabled_Refuel) then {
         [_veh] remoteExecCall ["HR_GRG_fnc_refuelVehicleFromSources", 2];
     };

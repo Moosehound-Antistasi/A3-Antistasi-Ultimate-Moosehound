@@ -2,6 +2,13 @@
 FIX_LINE_NUMBERS()
 
 params [["_vehicle", objNull, [objNull]]];
+
+if (isServer) then {
+	Info_3("FUEL DEBUG | _vehicle: %1 | isNull _vehicle: %2 | isServer: %3", _vehicle, isNull _vehicle, isServer);
+} else {
+	ServerInfo_3("FUEL DEBUG | _vehicle: %1 | isNull _vehicle: %2 | isServer: %3", _vehicle, isNull _vehicle, isServer);
+};
+
 if (isNull _vehicle) exitWith {false};
 if (!isServer) exitWith {false};
 
@@ -27,18 +34,21 @@ private _maxFuel = getNumber (_cfg/"ace_refuel_fuelCapacity");
 if (_maxFuel == 0) then {
     _maxFuel = getNumber (_cfg/"fuelCapacity");
 };
+Info_1("FUEL DEBUG | _maxFuel: %1", _maxFuel);
 if (_maxFuel == 0) exitWith {false};
 
 private _fuel = fuel _vehicle;
 private _missingFuel = 1 - _fuel;
+
+Info_1("FUEL DEBUG | _missingFuel: %1", _missingFuel);
 if (_missingFuel == 0) exitWith {true};
 
 private _neededCapacity = _missingFuel * _maxFuel; //convert from precentage to liters
 private _sourceEmptied = false;
 private _stateChanges = [];
 while {count (HR_GRG_Sources#1) > 0} do {
+    Info_1("FUEL DEBUG | _neededCapacity: %1", _neededCapacity);
     if (_neededCapacity == 0) exitWith {};
-    Trace_1("Needed capacity: %1", _neededCapacity);
 
     private _sourceUID = HR_GRG_Sources#1#0;
     private _sourceData = (HR_GRG_Vehicles#HR_GRG_SOURCEINDEX) get _sourceUID;
@@ -54,7 +64,7 @@ while {count (HR_GRG_Sources#1) > 0} do {
     } else {
         (_fuelData # 1) * _transportFuel;
     };
-    Trace_1("Fuel cargo: %1", _fuelCargo);
+    Info_1("FUEL DEBUG | _fuelCargo: %1", _fuelCargo);
 
     if (_fuelCargo < _neededCapacity) then {
         _neededCapacity = _neededCapacity - _fuelCargo;
@@ -80,5 +90,5 @@ if (_sourceEmptied) then { [1] call HR_GRG_fnc_declairSources; };
     _vehicle, 1 - (_neededCapacity / _maxFuel)/*convert needed fuel to precentage so fuel can be applied*/
 ] remoteExecCall ["setFuel", owner _vehicle];
 
-Trace_1("setting vehicle fuel to %1", 1 - (_neededCapacity/_maxFuel));
+Info_1("FUEL DEBUG | setting vehicle fuel to: %1", (1 - (_neededCapacity/_maxFuel)));
 true;
