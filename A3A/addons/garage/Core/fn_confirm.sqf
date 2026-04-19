@@ -24,6 +24,7 @@ if (_vehUID isEqualTo -1) exitWith {["STR_HR_GRG_Feedback_confirm_NullSelection"
 private _fnc_placed = {
     params ["_veh"];
 
+	[2, format ["vehicle: %1 | isNull: %2 | HR_GRG_ServiceDisabled_Refuel: %3", _veh, isNull _veh, HR_GRG_ServiceDisabled_Refuel], "HR_GRG_fnc_confirm", true] call A3A_fnc_log;
     if (!isNull _veh && !HR_GRG_ServiceDisabled_Refuel) then {
         [_veh] remoteExecCall ["HR_GRG_fnc_refuelVehicleFromSources", 2];
     };
