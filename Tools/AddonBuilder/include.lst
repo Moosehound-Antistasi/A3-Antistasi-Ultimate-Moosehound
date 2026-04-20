@@ -1,1 +1,1 @@
-*.p3d;*.paa;*.sq?;*.hpp;*.inc;*.xml;*.rvmat;*.fsm;*.ext;*.jpg;*.ogg;*.wss;*.lip;functions.cpp
+*.p3d;*.paa;*.sq?;*.sqfc;*.hpp;*.inc;*.xml;*.rvmat;*.fsm;*.ext;*.jpg;*.ogg;*.wss;*.lip;functions.cpp

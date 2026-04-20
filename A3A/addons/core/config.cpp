@@ -46,9 +46,9 @@ class A3A {
 #endif
 
 // Load external member list if present
-#if __has_include("\A3AMembers.hpp")
-#include "\A3AMembers.hpp"
-#endif
+//#if __has_include("\A3AMembers.hpp")
+//#include "\A3AMembers.hpp"
+//#endif
 
 #ifndef UseDoomGUI
     #include "defines.hpp"
