@@ -102,9 +102,18 @@ class green_sea_2023 {
 {"name_Kulima", 139},
 {"name_Pustoye", 14},
 {"name_Tikhoye", 96},
-{"island_Bolshevik", 0}
+{"island_Bolshevik", 0},
+
+{"zamok_staryy_ostrog", 10},
+{"vil_Svyatnyy", 49},
+{"vil_Volkovo", 61},
+{"vil_Zelenomorsk", 371},
+{"vil_Okrainnyy", 140},
+{"vil_Primorskiy", 147},
+{"castle_Dozornyy", 49},
+{"vil_Dubovo", 52}
 	};
-	disabledTowns[] = {"Settlement_Krasnoe", "Settlement_Arsenovo", "island_Bolshevik", "Caribou_isl051"};
+	disabledTowns[] = {"Settlement_Krasnoe", "Settlement_Arsenovo", "island_Bolshevik", "Caribou_isl051", "zamok_staryy_ostrog"};
 	antennas[] = {
 		{20061.205,4749.922,0},{6876.758,20672.719,0},{11562.708,20527.479,0},{12938.478,21977.195,0},{3709.188,23965.076,0},{7177.180,12232.062,0},{1277.472,15429.578,0},{3690.588,15172.119,0},{516.309,20296.45,0},{6445.720,15760.904,0},{11447.185,16779.408,0},{9824.896,19528.229,0},{22077.338,23986.586,0},{13003.79,7894.376,0},{15598.27,5467.979,0},{18611.568,13082.432,0},{19390.561,22190.996,0},{23524.482,16160.794,0},{6564.579,12617.366,0},{304.798,11920.401,0.1}
 	};
