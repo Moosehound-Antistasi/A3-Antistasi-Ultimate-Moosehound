@@ -18,7 +18,6 @@ private _enableIntroAnimation = profileNamespace getVariable ["A3U_setting_enabl
 player forceAddUniform "U_C_WorkerCoveralls";
 
 musicON = false;
-recruitCooldown = 0;			//Prevents units being recruited too soon after being dismissed.
 incomeRep = false;
 isPowPaycheckAnnounced = false; //Are players know about that IDAP pays for released prisoners
 isSupportAnnounced = false;     //Are support abilities announced
