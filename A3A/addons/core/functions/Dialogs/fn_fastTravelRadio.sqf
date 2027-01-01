@@ -174,7 +174,7 @@ if (_positionTel distance getMarkerPos _base > 500) exitWith {
 };
 
 private _positionX = [getMarkerPos _base, 10, random 360] call BIS_Fnc_relPos;
-private _distanceX = round (((position _boss) distance _positionX)/200);
+private _distanceX = round (((position _boss) distance _positionX)/400);
 private _forcedX = false;
 
 if (!_esHC) then {
