@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_markerX", "_antennaDead"];
 
@@ -28,23 +27,25 @@ waitUntil {sleep 1;(dateToNumber date > _dateLimitNum) or (spawner getVariable _
 
 private _truckCreated = false;
 
+private _groupX = nil;
+private _veh = nil;
 if (spawner getVariable _markerX != 2) then {
 	_truckCreated = true;
 	private _size = [_markerX] call A3A_fnc_sizeMarker;
 	private _road = [getPos _antennaDead] call A3A_fnc_findNearestGoodRoad;
 	private _pos = position _road;
 	_pos = _pos findEmptyPosition [1,60,"B_T_Truck_01_repair_F"];
-	private _veh = createVehicle [selectRandom (FactionGet(occ,"vehiclesRepairTrucks")), _pos, [], 0, "NONE"];
-	_veh allowdamage false;
+	_veh = createVehicle [selectRandom (FactionGet(occ,"vehiclesRepairTrucks")), _pos, [], 0, "NONE"];
+	_veh allowDamage false;
 	_veh setDir (getDir _road);
 	[_veh, Occupants] call A3A_fnc_AIVEHinit;
-	private _groupX = createGroup Occupants;
+	_groupX = createGroup Occupants;
 
 	sleep 5;
 	_veh allowDamage true;
 
 	for "_i" from 1 to 3 do {
-		_unit = [_groupX, FactionGet(occ,"unitCrew"), _pos, [], 0, "NONE"] call A3A_fnc_createUnit;
+		private _unit = [_groupX, FactionGet(occ,"unitCrew"), _pos, [], 0, "NONE"] call A3A_fnc_createUnit;
 		[_unit,""] call A3A_fnc_NATOinit;
 		sleep 2;
 	};

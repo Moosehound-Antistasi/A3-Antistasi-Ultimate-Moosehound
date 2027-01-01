@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params
 [
     ["_convoyID", -1, [1]],
@@ -28,17 +27,17 @@ params
 
 private _convoyMarker = format ["convoy%1", _convoyID];
 
-if(!(_maxSpeed > 0)) exitWith
+if((_maxSpeed <= 0)) exitWith
 {
-    Debug_1("ConvoyMovement[%1]: Max speed is 0 or lower, can't simulate convoy with it!", _convoyID);
+    Debug_1("ConvoyMovement[%1]: Max speed is 0 or lower, can't simulate convoy with it!",_convoyID);
   deleteMarker _convoyMarker;
 };
 
 _maxSpeed = _maxSpeed * 0.8; //Only drive with 80% of max speed
 
-if(count _route == 0 || {count (_route select 0) != 2}) exitWith
+if(_route isEqualTo [] || {count (_route select 0) != 2}) exitWith
 {
-    Debug_1("Input was %1", str _this);
+    Debug_1("Input was %1",str _this);
     Debug("Path is broken");
 };
 
@@ -93,8 +92,8 @@ for "_i" from 1 to (_pointsCount - 1) do
       if(_isDebug) then {_debugObject setPos _currentPos;};
 
       //Search for nearby roadblocks
-      _roadBlocks = roadblocksFIA select {(getMarkerPos _x distance _currentPos < 250) && {isOnRoad (getMarkerPos _x)}};
-      if(count _roadBlocks > 0) then
+      private _roadBlocks = roadblocksFIA select {(getMarkerPos _x distance _currentPos < 250) && {isOnRoad (getMarkerPos _x)}};
+      if(_roadBlocks isNotEqualTo []) then
       {
         _currentRoadBlock = _roadBlocks select 0;
         if(spawner getVariable _currentRoadBlock == 2) then
@@ -126,7 +125,7 @@ for "_i" from 1 to (_pointsCount - 1) do
 if(_isDestroyed) exitWith {deleteMarker _convoyMarker};
 if(!_isSimulated) exitWith {};
 
-Debug_1("ConvoyMovement[%1]: Convoy arrived at destination!", _convoyID);
+Debug_1("ConvoyMovement[%1]: Convoy arrived at destination!",_convoyID);
 
 [_convoyID, (_route select 0) select 0, (_route select (_pointsCount - 1) select 0) , _units, _convoySide, _convoyType] spawn A3A_fnc_onConvoyArrival;
 

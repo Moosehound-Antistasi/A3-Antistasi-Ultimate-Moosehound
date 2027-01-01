@@ -21,7 +21,6 @@
 */
 
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params ["_markerX"];
 
 // We only want to run on the server and not on the players
@@ -54,10 +53,10 @@ private _dayState = [] call A3A_fnc_getDayState;
 
 _buildings = nearestObjects [_positionX, ["House"], _locationRadius];
 
-Info_2("Spawning City Civilians in %1 with a radius of %2", _markerX, _locationRadius);
+Info_2("Spawning City Civilians in %1 with a radius of %2",_markerX,_locationRadius);
 
 private _city = if (_positionX isEqualType "") then {_positionX} else {[citiesX, _positionX] call BIS_fnc_nearestPosition};
-private _cityData = server getVariable _city;
+private _cityData = A3A_townData get _city;
 private _numCiv = round (1.5 * sqrt (_cityData # 0) * (1 - tierWar / 20));
 
 // We don't want to add too many civ's.
@@ -73,7 +72,7 @@ if (_faction isEqualTo A3A_faction_reb && {_civNonHuman}) exitWith {
     for "_i" from 1 to _numCiv do {
         private _groupX = createGroup _groupSide;
         private _spawnPosition = [_positionX, 10, 150, 3, 0, -1, 0] call A3A_fnc_getSafePos;
-        private _civUnit = [_groupX, FactionGet(civ, "unitMan"), _spawnPosition, [],0, "NONE"] call A3A_fnc_createUnit;
+        private _civUnit = [_groupX, FactionGet(civ,"unitMan"), _spawnPosition, [],0, "NONE"] call A3A_fnc_createUnit;
         _civUnit setPosATL _spawnPosition;
         _civilianGroups pushBack _groupX;
         _civilians pushBack _civUnit;
@@ -85,8 +84,8 @@ if (_faction isEqualTo A3A_faction_reb && {_civNonHuman}) exitWith {
     waitUntil {sleep 1;(spawner getVariable _spawnKey == 2)};
     {if (alive _x) then {deleteVehicle _x};} forEach _civilians;
     { deleteGroup _x } forEach _civilianGroups;
-    {deleteVehicle _x} forEach _soundSources;
-    {deleteVehicle _x} forEach _lightSources;
+    deleteVehicle _soundSources;
+    deleteVehicle _lightSources;
 }; // we don't want enemies spawning in friendly cities, call them "safe havens"
 
 // Disregard the above statement if civs aren't human
@@ -121,7 +120,7 @@ if (_civNonHuman) exitWith
         private _groupX = createGroup _groupSide;
         private _spawnPosition = [_positionX, 10, 30, 3, 0, -1, 0] call A3A_fnc_getSafePos;
 
-        private _civUnit = [_groupX, FactionGet(civ, "unitSpecial"), _spawnPosition, [],0, "NONE"] call A3A_fnc_createUnit;
+        private _civUnit = [_groupX, FactionGet(civ,"unitSpecial"), _spawnPosition, [],0, "NONE"] call A3A_fnc_createUnit;
 
         _civUnit setPosATL _spawnPosition;
         _civilianGroups pushBack _groupX;
@@ -135,15 +134,15 @@ if (_civNonHuman) exitWith
     {if (alive _x) then {deleteVehicle _x};} forEach _civilians;
     {if (alive _x) then {deleteVehicle _x};} forEach _special;
     { deleteGroup _x } forEach _civilianGroups;
-    {deleteVehicle _x} forEach _soundSources;
-    {deleteVehicle _x} forEach _lightSources;
+    deleteVehicle _soundSources;
+    deleteVehicle _lightSources;
 }; // This ensures the zombies are always aggro to the city owner
 
 if (random 100 < ((aggressionOccupants) + (aggressionInvaders)) && {_civNonHuman isEqualTo false}) then {
     private _spawnPosition = [_positionX, 10, 150, 3, 0, -1, 0] call A3A_fnc_getSafePos;
     private _groupX = createGroup _groupSide;
     _civilianGroups pushBack _groupX;
-    private _civPress = [_groupX, FactionGet(civ, "unitPress"), _spawnPosition, [],0, "NONE"] call A3A_fnc_createUnit;
+    private _civPress = [_groupX, FactionGet(civ,"unitPress"), _spawnPosition, [],0, "NONE"] call A3A_fnc_createUnit;
     [_civPress] spawn A3A_fnc_civilianInitEH;
     _civilians pushBack _civPress;
     [_groupX, "Patrol_Area", 5, 50, 300, false, [], false] call A3A_fnc_patrolLoop;
@@ -156,12 +155,12 @@ for "_i" from 1 to _numCiv do {
 
     private _posHouse = [];
 
-    if (count _buildings > 0 && {_civNonHuman isEqualTo false}) then {
+    if (_buildings isNotEqualTo [] && {_civNonHuman isEqualTo false}) then {
         _building = selectRandom _buildings;
         private _housePositions = [_building] call BIS_fnc_buildingPositions;
         _buildings deleteAt (_buildings find _building);
 
-        if !(_housePositions isEqualTo []) then {
+        if (_housePositions isNotEqualTo []) then {
             _posHouse = selectRandom _housePositions;
         } else {
             _posHouse = [_positionX, 10, 150, 3, 0, -1, 0] call A3A_fnc_getSafePos;
@@ -169,7 +168,7 @@ for "_i" from 1 to _numCiv do {
 
         private _groupX = createGroup _groupSide;
 
-        private _civUnit = [_groupX, FactionGet(civ, "unitMan"), _posHouse, [], 0, "NONE"] call A3A_fnc_createUnit;
+        private _civUnit = [_groupX, FactionGet(civ,"unitMan"), _posHouse, [], 0, "NONE"] call A3A_fnc_createUnit;
 
         _civUnit setPosATL _posHouse;
         _civilianGroups pushBack _groupX;
@@ -179,7 +178,7 @@ for "_i" from 1 to _numCiv do {
 
         // Actions to do during the evening hours of spawn.
         if (_dayState == "EVENING" || {_dayState == "NIGHT"}) then {
-            _light = [_building] call A3A_fnc_createRoomLight;
+            private _light = [_building] call A3A_fnc_createRoomLight;
             _lightSources pushBack _light;
         };
 
@@ -189,7 +188,7 @@ for "_i" from 1 to _numCiv do {
                 private _soundSource = [_building] call A3A_fnc_createMusicSource;
                 _soundSources pushBack _soundSource;
             };
-            _light = [_building] call A3A_fnc_createRoomLight;
+            private _light = [_building] call A3A_fnc_createRoomLight;
             _lightSources pushBack _light;
         };
 
@@ -207,7 +206,7 @@ for "_i" from 1 to _numCiv do {
         private _groupX = createGroup _groupSide;
         private _spawnPosition = [_positionX, 10, 150, 3, 0, -1, 0] call A3A_fnc_getSafePos;
 
-        private _civUnit = [_groupX, FactionGet(civ, "unitMan"), _posHouse, [], 0, "NONE"] call A3A_fnc_createUnit;
+        private _civUnit = [_groupX, FactionGet(civ,"unitMan"), _spawnPosition, [], 0, "NONE"] call A3A_fnc_createUnit;
 
         _civUnit setPosATL _spawnPosition;
         _civilianGroups pushBack _groupX;
@@ -222,5 +221,5 @@ for "_i" from 1 to _numCiv do {
 waitUntil {sleep 1;(spawner getVariable _spawnKey == 2)};
 {if (alive _x) then {deleteVehicle _x};} forEach _civilians;
 { deleteGroup _x } forEach _civilianGroups;
-{deleteVehicle _x} forEach _soundSources;
-{deleteVehicle _x} forEach _lightSources;
+deleteVehicle _soundSources;
+deleteVehicle _lightSources;

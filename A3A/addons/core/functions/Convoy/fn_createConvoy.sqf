@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params [
     ["_convoyID", -1 , [1]],
     ["_units", [], [[]]],
@@ -22,24 +21,24 @@ params [
 */
 
 if (isNil "_convoyID") exitWith {Error("CreateConvoy: No convoy ID given")};
-if (isNil "_units" || {count _units == 0}) exitWith {Error_1("CreateConvoy[%1]: No units given for convoy!", _convoyID)};
-if (isNil "_origin") exitWith {Error_1("CreateConvoy[%1]: No origin given for the convoy!", _convoyID)};
-if (isNil "_destination") exitWith {Error_1("CreateConvoy[%1]: No destination given for the convoy!", _convoyID)};
+if (isNil "_units" || {_units isEqualTo []}) exitWith {Error_1("CreateConvoy[%1]: No units given for convoy!",_convoyID)};
+if (isNil "_origin") exitWith {Error_1("CreateConvoy[%1]: No origin given for the convoy!",_convoyID)};
+if (isNil "_destination") exitWith {Error_1("CreateConvoy[%1]: No destination given for the convoy!",_convoyID)};
 
 private _fileName = "createConvoy";
-Debug_1("Input is %1", str _this);
+Debug_1("Input is %1",str _this);
 
-_hasAir = false;
-_hasLand = false;
+private _hasAir = false;
+private _hasLand = false;
 
-_velocity = 999999; //CAUTION this is km/h not m/s!!! So is every speed
+private _velocity = 999999; //CAUTION this is km/h not m/s!!! So is every speed
 {
-    _vehicle = _x select 0;
+    private _vehicle = _x select 0;
     if (!(_vehicle isKindOf "StaticWeapon")) then
     {
       if(!_hasLand && {_vehicle isKindOf "Land"}) then {_hasLand = true;};
       if(!_hasAir && {_vehicle isKindOf "Air"}) then {_hasAir = true;};
-      _vehVelocity = getNumber (configFile >> "cfgVehicles" >> _vehicle >> "maxSpeed");
+      private _vehVelocity = getNumber (configFile >> "cfgVehicles" >> _vehicle >> "maxSpeed");
       if (_vehVelocity < _velocity) then
       {
         _velocity = _vehVelocity;
@@ -56,8 +55,8 @@ if(_velocity == 999999) then
 
 //Convert km/h into m/s
 _velocity = (_velocity / 3.6);
-_route = [];
-_type = "";
+private _route = [];
+private _type = "";
 
 if(_hasAir && {!_hasLand}) then
 {
@@ -73,21 +72,21 @@ else
 };
 
 if (_route isEqualTo []) exitWith {
-    Info_3("CreateConvoy[%1]: Unable to create convoy, no valid path. HasAir: %2, HasLand: %3", _convoyID, _hasAir, _hasLand);
+    Info_3("CreateConvoy[%1]: Unable to create convoy, no valid path. HasAir: %2, HasLand: %3",_convoyID,_hasAir,_hasLand);
 };
 
-_markerPrefix = if(colorTeamPlayer == "colorGUER") then {"b"} else {"n"};
-if(_convoySide == Occupants) then {_markerPrefix = if(colorInvaders == "colorBLUFOR") then {"n"} else {"b"};};
+private _markerPrefix = ["n", "b"] select (colorTeamPlayer == "colorGUER");
+if(_convoySide == Occupants) then {_markerPrefix = ["b", "n"] select (colorInvaders == "colorBLUFOR");};
 if(_convoySide == Invaders) then {_markerPrefix = "o"};
 
-_markerType = "_mech_inf";
+private _markerType = "_mech_inf";
 if(_type == "Air") then {_markerType = "_air"};
 if(_type == "Mixed") then {_markerType = "_armor"};
 
-_convoyMarker = createMarker [format ["convoy%1", _convoyID], _origin];
+private _convoyMarker = createMarker [format ["convoy%1", _convoyID], _origin];
 _convoyMarker setMarkerShapeLocal "ICON";
-_convoyMarker setMarkerType format ["%1%2", _markerPrefix, _markerType];
-_convoyMarker setMarkerAlpha 0;
+_convoyMarker setMarkerTypeLocal format ["%1%2", _markerPrefix, _markerType];
+_convoyMarker setMarkerAlphaLocal 0;
 
 if(_convoySide == Occupants) then
 {
@@ -104,6 +103,6 @@ else
     _convoyMarker setMarkerText (format [localize "STR_markers_convoy_tracker", A3A_faction_inv get "name", _convoyType, _convoyID, "GLONASS"]);
 };
 
-Info_5("CreateConvoy[%1]: Created convoy with %2 m/s and a total of %3 waypoints, marker is %4%5", _convoyID, _velocity, count _route, _markerPrefix, _markerType);
+Info_5("CreateConvoy[%1]: Created convoy with %2 m/s and a total of %3 waypoints, marker is %4%5",_convoyID,_velocity,count _route,_markerPrefix,_markerType);
 
 [_convoyID, _route, _markerArray, _velocity, _units, _convoySide, _convoyType, (!_hasLand)] spawn A3A_fnc_convoyMovement;

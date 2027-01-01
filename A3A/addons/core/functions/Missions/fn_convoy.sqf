@@ -1,13 +1,12 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 //Mission: Capture/destroy the convoy
 if (!isServer and hasInterface) exitWith {};
 if (missionNamespace getVariable ["A3A_convoyInProgress", false]) exitWith {};
 params ["_mrkDest", "_mrkOrigin", ["_convoyType", ""], ["_resPool", "legacy"], ["_startDelay", -1], ["_visible", false]];
 
-private _difficult = if (random 10 < tierWar) then {true} else {false};
-private _sideX = if (sidesX getVariable [_mrkOrigin,sideUnknown] == Occupants) then {Occupants} else {Invaders};
+private _difficult = random 10 < tierWar;
+private _sideX = [Invaders, Occupants] select (sidesX getVariable [_mrkOrigin,sideUnknown] == Occupants);
 private _milFaction = Faction(_sideX);
 private _rebFaction = Faction(teamPlayer);
 private _civFaction = Faction(civilian);
@@ -80,8 +79,8 @@ private _vehiclePool = [];
 
 // * Cleanup the civilian and rebel equipment hashmaps (remove vehicle arrays that are nil or empty) before attempting to select a vehicle from them
 {
-    if (_x in keys _civFaction && {(_civFaction get _x) isEqualTo []}) then { _civFaction deleteAt _x };
-    if (_x in keys _rebFaction && {(_rebFaction get _x) isEqualTo []}) then { _rebFaction deleteAt _x };
+    if (_x in _civFaction && {(_civFaction get _x) isEqualTo []}) then { _civFaction deleteAt _x };
+    if (_x in _rebFaction && {(_rebFaction get _x) isEqualTo []}) then { _rebFaction deleteAt _x };
 } forEach ["vehiclesCivMedical", "vehiclesCivIndustrial", "vehiclesCivSupply"];
 
 //// add check for warlevel vehicles and replace stuff with militia vehicles and/or do randomization vehicle groups like vehiclesArmor
@@ -165,7 +164,7 @@ private _taskId = "CONVOY" + str A3A_taskCount;
 [[teamPlayer,civilian],_taskId,[_textX,_taskTitle,_mrkDest],_posDest,false,0,true,_taskIcon,true] call BIS_fnc_taskCreate;
 [_taskId, "CONVOY", "CREATED"] remoteExecCall ["A3A_fnc_taskUpdate", 2];
 
-ServerInfo_3("%1 convoy mission created from %2 to %3", _convoyType, _mrkOrigin, _mrkDest);
+ServerInfo_3("%1 convoy mission created from %2 to %3",_convoyType,_mrkOrigin,_mrkDest);
 
 
 // *********** Convoy vehicle spawning ***********************
@@ -174,15 +173,15 @@ private _route = [_posOrigin, _posDest] call A3A_fnc_findPath;
 
 private _markers = [];
 if (_visible) then {
-	private _markerColor = if (_sideX == Occupants) then {colorOccupants} else {colorInvaders};
+	private _markerColor = [colorInvaders, colorOccupants] select (_sideX == Occupants);
 	
 	{ 
 		private _waypointPosition = _x select 0;  
 		private _marker = createMarker [format ["%1convoyNode%2", random 10000, random 10000], _waypointPosition]; 
-		_marker setMarkerType "hd_dot"; 
-		_marker setMarkerSize [1, 1]; 
-		_marker setMarkerText ""; 
-		_marker setMarkerColor _markerColor; 
+		_marker setMarkerTypeLocal "hd_dot"; 
+		_marker setMarkerSizeLocal [1, 1]; 
+		_marker setMarkerTextLocal ""; 
+		_marker setMarkerColorLocal _markerColor; 
 		_marker setMarkerAlpha 1; 
 		_markers pushBack _marker;
 	} forEach _route;
@@ -199,17 +198,17 @@ private _resourcesSpent = 0;
 
 private _fnc_spawnConvoyVehicle = {
     params ["_vehType", "_markName"];
-    ServerDebug_1("Spawning vehicle type %1", _vehType);
+    ServerDebug_1("Spawning vehicle type %1",_vehType);
 
     // Find location down route
-    _pathState = [_route, [20, 0] select (count _pathState == 0), _pathState] call A3A_fnc_findPosOnRoute;
+    _pathState = [_route, [20, 0] select (_pathState isEqualTo []), _pathState] call A3A_fnc_findPosOnRoute;
     while {true} do {
         // make sure there are no other vehicles within 10m
-        if (count (ASLtoAGL (_pathState#0) nearEntities 10) == 0) exitWith {};
+        if ((ASLToAGL (_pathState#0) nearEntities 10) isEqualTo []) exitWith {};
         _pathState = [_route, 10, _pathState] call A3A_fnc_findPosOnRoute;
     };
 
-    private _veh = createVehicle [_vehType, ASLtoAGL (_pathState#0) vectorAdd [0,0,0.5]];               // Give it a little air
+    private _veh = createVehicle [_vehType, ASLToAGL (_pathState#0) vectorAdd [0,0,0.5]];               // Give it a little air
     private _vecUp = (_pathState#1) vectorCrossProduct [0,0,1] vectorCrossProduct (_pathState#1);       // correct pitch angle
     _veh setVectorDirAndUp [_pathState#1, _vecUp];
     _veh allowDamage false;
@@ -350,6 +349,9 @@ private _typeVehX = selectRandom ( switch true do {
 private _LeadText = localize "STR_marker_convoy_lead_vehicle";
 private _vehLead = [_typeVehX, _LeadText] call _fnc_spawnConvoyVehicle;
 
+// With TRE, one escort vehicle may carry a radio jammer
+[_vehiclesX - [_vehObj], 0.5] call A3A_fnc_addEWJammer;
+
 // Apply convoy resource cost, if it's from attack or defence pool
 if (_resPool != "legacy") then {
     private _resources = 10 * count _soldiers;
@@ -360,8 +362,8 @@ if (_resPool != "legacy") then {
 // Remove spawn-suicide protection
 sleep 2;
 {_x allowDamage true} forEach _vehiclesX;
-{_x allowDamage true; if (vehicle _x == _x) then {deleteVehicle _x}} forEach _soldiers;
-ServerInfo_2("Spawn performed: %1 ground vehicles, %2 soldiers", count _vehiclesX, count _soldiers);
+{_x allowDamage true; if (isNull objectParent _x) then {deleteVehicle _x}} forEach _soldiers;
+ServerInfo_2("Spawn performed: %1 ground vehicles, %2 soldiers",count _vehiclesX,count _soldiers);
 
 
 // Send the vehicles after the delay
@@ -385,7 +387,7 @@ reverse _markNames;
 
 // **************** Termination condition handling ********************************
 
-private _bonus = if (_difficult) then {1.5} else {1};
+private _bonus = [1, 1.5] select (_difficult);
 private _arrivalDist = 100;
 private _timeout = time + 3600;
 
@@ -393,8 +395,8 @@ private _fnc_applyResults =
 {
     params ["_success", "_success1", "_adjustCA", "_adjustBoss", "_aggroMod", "_aggroTime", "_type"];
 
-    _taskState = if (_success) then { "SUCCEEDED" } else { "FAILED" };
-    _taskState1 = if (_success1) then { "SUCCEEDED" } else { "FAILED" };
+    _taskState = ["FAILED", "SUCCEEDED"] select (_success);
+    _taskState1 = ["FAILED", "SUCCEEDED"] select (_success1);
 
     [_adjustCA, _sideX] remoteExec ["A3A_fnc_timingCA", 2];
     [_adjustBoss,theBoss] call A3A_fnc_addScorePlayer;
@@ -403,13 +405,13 @@ private _fnc_applyResults =
     [_sideX, _aggroMod, _aggroTime] remoteExec ["A3A_fnc_addAggression", 2];
 
     if !(_success1) then {
-        _killZones = killZones getVariable [_mrkOrigin,[]];
-        _killZones = _killZones + [_mrkDest,_mrkDest];
+        private _killZones = killZones getVariable [_mrkOrigin,[]];
+        _killZones append [_mrkDest,_mrkDest];
         killZones setVariable [_mrkOrigin,_killZones,true];
     };
 
 #define CONVOY_MISSION_STATUS_ARRAY ["lost", "won"]
-    ServerDebug_2("Rebels %1 a %2 convoy mission", CONVOY_MISSION_STATUS_ARRAY select _success, _type);
+    ServerDebug_2("Rebels %1 a %2 convoy mission",CONVOY_MISSION_STATUS_ARRAY select _success,_type);
 };
 
 if (_convoyType isEqualTo "Ammunition") then
@@ -494,17 +496,17 @@ if (_convoyType isEqualTo "Armor") then
 
 if (_convoyType isEqualTo "Prisoners") then
 {
-    waitUntil {sleep 1; (time > _timeout) or (_vehObj distance _posDest < _arrivalDist) or (side group driver _vehObj != _sideX) or ({alive _x} count _POWs == 0)};
-    if ((_vehObj distance _posDest < _arrivalDist) or ({alive _x} count _POWs == 0) or (time > _timeout)) then
+    waitUntil {sleep 1; (time > _timeout) or (_vehObj distance _posDest < _arrivalDist) or (side group driver _vehObj != _sideX) or (_POWs findIf {alive _x} == -1)};
+    if ((_vehObj distance _posDest < _arrivalDist) or (_POWs findIf {alive _x} == -1) or (time > _timeout)) then
     {
         [false, true, -200, -10, 0, 0, "prisoner"] call _fnc_applyResults;
     };
     if (side group driver _vehObj != _sideX) then
     {
-        {_x enableAI "MOVE"; [_x] orderGetin false} forEach _POWs;
-        waitUntil {sleep 2; ({alive _x} count _POWs == 0) or ({(alive _x) and (_x distance _posHQ < 50)} count _POWs > 0) or (time > _timeout)};
+        {_x enableAI "MOVE"; [_x] orderGetIn false} forEach _POWs;
+        waitUntil {sleep 2; (_POWs findIf {alive _x} == -1) or (_POWs findIf {(alive _x) and (_x distance _posHQ < 50)} != -1) or (time > _timeout)};
 
-        if (({alive _x} count _POWs == 0) or (time > _timeout)) then
+        if ((_POWs findIf {alive _x} == -1) or (time > _timeout)) then
         {
             [false, false, 0, -10, 20, 120, "prisoner"] call _fnc_applyResults;
         }
@@ -542,7 +544,7 @@ if (_convoyType isEqualTo "Reinforcements") then
         if (_countX <= 8) then {_taskState1 = "FAILED"};
         if (sidesX getVariable [_mrkDest,sideUnknown] == _sideX) then
         {
-            _typesX = [];
+            private _typesX = [];
             {_typesX pushBack (_x getVariable "unitType")} forEach (_reinforcementsX select {alive _x});
             [_typesX,_sideX,_mrkDest,0] remoteExec ["A3A_fnc_garrisonUpdate",2];
         };
@@ -632,7 +634,7 @@ if (_objectiveIsCargo) then {
             waitUntil {sleep 1; (_objectiveObj distance _posDest < _arrivalDist) or (not alive _objectiveObj) or (time > _timeout)};
             if (_objectiveObj distance _posDest < _arrivalDist) then
             {
-		[true, false, 200*_bonus, 10*_bonus, 5, 120, "supply"] call _fnc_applyResults;
+		        [true, false, 200*_bonus, 10*_bonus, 5, 120, "supply"] call _fnc_applyResults;
                 [0,15*_bonus,_mrkDest] remoteExec ["A3A_fnc_citySupportChange",2];
                 {if (_x distance _objectiveObj < 500) then {
                     [10*_bonus,_x] call A3A_fnc_addScorePlayer;
@@ -642,7 +644,7 @@ if (_objectiveIsCargo) then {
             else
             {
                 [false, false, 0, -5, 0, 0, "supply"] call _fnc_applyResults;
-                [0,-5*_bonus,_mrkDest] remoteExec ["A3A_fnc_citySupportChange",2];
+                [5*_bonus,0,_mrkDest] remoteExec ["A3A_fnc_citySupportChange",2];
             };
         }
         else
@@ -658,7 +660,7 @@ if (_objectiveIsCargo) then {
 
 // Cleanup
 
-{ deleteVehicle _x } forEach _POWs;
+deleteVehicle _POWs;
 
 [_taskId, "CONVOY", 600, true] spawn A3A_fnc_taskDelete;
 
@@ -678,7 +680,7 @@ missionNamespace setVariable ["A3A_convoyInProgress", false, true];
 // Hang around for a bit, and then send all escorts back to the source base
 sleep 60;
 {
-    if (count units _x > 0) then {
+    if (units _x isNotEqualTo []) then {
         private _wp = _x addWaypoint [_posOrigin, 50];
         _wp setWaypointType "MOVE";
         _x setCurrentWaypoint _wp;

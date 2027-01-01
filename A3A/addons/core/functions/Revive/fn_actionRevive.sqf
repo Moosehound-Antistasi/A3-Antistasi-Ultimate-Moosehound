@@ -1,7 +1,9 @@
+#include "..\..\script_component.hpp"
+
 params ["_cured", "_medic"];
 
 private _player = isPlayer _medic;
-private _inPlayerGroup = if !(_player) then {if ({isPlayer _x} count (units group _medic) > 0) then {true} else {false}} else {false};
+private _inPlayerGroup = if !(_player) then {(units group _medic) findIf {isPlayer _x} != -1} else {false};
 private _isMedic = [_medic] call A3A_fnc_isMedic;
 
 if (captive _medic) then { _medic setCaptive false };         // medic is will be local
@@ -31,11 +33,11 @@ if !(_cured getVariable ["incapacitated",false]) exitWith
 
 private _medkits = ["Medikit"] + (A3A_faction_reb get "mediKits");    // Medikit is kept in case a unit still got hold of it.
 private _firstAidKits = ["FirstAidKit"] + (A3A_faction_reb get "firstAidKits");    // FirstAidKit is kept in case a unit still got hold of it.
-private _hasMedkit = (count (_medkits arrayIntersect (items _medic + items _cured)) > 0);
-private _medicFAKs = if (!_hasMedkit) then { _firstAidKits arrayIntersect items _medic };
-private _curedFAKs = if (!_hasMedkit) then { _firstAidKits arrayIntersect items _cured };
+private _hasMedkit = (_medkits arrayIntersect (items _medic + items _cured)) isNotEqualTo [];
+private _medicFAKs = if (!_hasMedkit) then { _firstAidKits arrayIntersect items _medic } else { [] };
+private _curedFAKs = if (!_hasMedkit) then { _firstAidKits arrayIntersect items _cured } else { [] };
 
-if (!_hasMedkit && {count _medicFAKs == 0 && count _curedFAKs == 0}) exitWith
+if (!_hasMedkit && {_medicFAKs isEqualTo [] && {_curedFAKs isEqualTo []}}) exitWith
 {
     if (_player) then {[localize "STR_antistasi_revive_header", format [localize "STR_chats_action_revive_no_fak_you",name _cured]] call A3A_fnc_customHint;};
     if (_inPlayerGroup) then {_medic groupChat localize "STR_chats_action_revive_no_fak_me"};
@@ -105,12 +107,7 @@ waitUntil {
 private _props = _cured getVariable ["A3A_medProps", []];
 
 if (_props isNotEqualTo []) then {
-    _nil = [_props] spawn {
-        params ["_props"];
-        sleep random [30,45,60];
-        {deleteVehicle _x} forEach _props;
-        terminate _thisScript;
-    };
+    [{ deleteVehicle _this }, _props, random[30, 45, 60]] call CBA_fnc_waitAndExecute;
 };
 _cured setVariable ["A3A_medProps", nil];
 
@@ -158,7 +155,7 @@ if (!([_medic] call A3A_fnc_canFight)) exitWith
 // Successful revive
 if (_isMedic) then {_cured setDamage 0} else {_cured setDamage 0.25};
 if (!_hasMedkit) then {
-    if (count _medicFAKs == 0) then { _cured removeItem selectRandom _curedFAKs }
+    if (_medicFAKs isEqualTo []) then { _cured removeItem selectRandom _curedFAKs }
     else { _medic removeItem selectRandom _medicFAKs };
 };
 private _sideX = side (group _cured);
@@ -168,5 +165,9 @@ if ((_sideX != side (group _medic)) and ((_sideX == Occupants) or (_sideX == Inv
     sleep 2;
 };
 _cured setVariable ["incapacitated",false,true];        // why is this applied later? check
+
+if (isPlayer _cured) then {
+    [CBA_EVENT_CLIENT_PLAYER_REVIVED, [_medic, _cured], _cured] call FUNCMAIN(triggerTargetEvent);
+};
 
 true;

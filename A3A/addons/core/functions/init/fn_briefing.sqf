@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 waitUntil {!isNull player};
 //format [localize "STR_antistasi_journal_entry_header_tutorial_1"]
 //format [localize "STR_antistasi_journal_entry_text_tutorial_1"]
@@ -7,7 +6,7 @@ private _nameOcc = FactionGet(occ,"name");
 private _nameInv = FactionGet(inv,"name");
 private _nameReb = FactionGet(reb,"name");
 if (side player isEqualTo teamPlayer) then {
-	_index =player createDiarySubject ["Tutorial", localize "STR_antistasi_journal_entry_header_tutorial_name"];
+	private _index =player createDiarySubject ["Tutorial", localize "STR_antistasi_journal_entry_header_tutorial_name"];
 	player createDiaryRecord ["Tutorial",[format [localize "STR_antistasi_journal_entry_header_tutorial_7"],format [localize "STR_antistasi_journal_entry_text_tutorial_7"]]];
 	player createDiaryRecord ["Tutorial",[format [localize "STR_antistasi_journal_entry_header_tutorial_6"],format [localize "STR_antistasi_journal_entry_text_tutorial_6"]]];
 	player createDiaryRecord ["Tutorial",[format [localize "STR_antistasi_journal_entry_header_tutorial_5"],format [localize "STR_antistasi_journal_entry_text_tutorial_5"]]];
@@ -99,7 +98,7 @@ switch (gameMode) do {
 	case 3: {
 		player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry_header_gamemode"],format [localize "STR_antistasi_journal_entry_text_gamemode_2",_nameOcc,_nameReb]]]
 	};
-	Default {
+	default {
 		player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry_header_gamemode"],format [localize "STR_antistasi_journal_entry_text_gamemode_4",_nameOcc,_nameInv,_nameReb]]]
 	};
 };
@@ -120,11 +119,7 @@ switch (victoryCondition) do
 	case 3: {
 		player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry_header_Default_2"],format [localize "STR_antistasi_journal_entry_text_Default_logistical"]]];
 	};
-	case 3: {
-		player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry_header_Default_2"],format [localize "STR_antistasi_journal_entry_text_Default_political"]]];
-	};
-	
-	default {Error_1("Victory condition was not recognized. Condition given: %1", victoryCondition)};
+	default {Error_1("Victory condition was not recognized. Condition given: %1",victoryCondition)};
 };
 // Default Welcome stuff.
 player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry_header_Default_3"],format [localize "STR_antistasi_journal_entry_text_Default_3",_nameInv]]];
@@ -133,7 +128,7 @@ player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry
 player createDiaryRecord ["Diary",[format [localize "STR_antistasi_journal_entry_header_Default_1"],format [localize "STR_antistasi_journal_entry_text_Default_1",(call SCRT_fnc_misc_getMissionTitle)]]];
 
 // Always include the Credits. It's important!
-_index =player createDiarySubject ["Credits", localize "STR_antistasi_journal_entry_header_Credits_name"];
+player createDiarySubject ["Credits", localize "STR_antistasi_journal_entry_header_Credits_name"];
 player createDiaryRecord ["Credits",[format [localize "STR_antistasi_journal_entry_header_Credits_3"],format [localize "STR_antistasi_journal_entry_text_Credits_3"]]];
 player createDiaryRecord ["Credits",[format [localize "STR_antistasi_journal_entry_header_Credits_2"],format [localize "STR_antistasi_journal_entry_text_Credits_2"]]];
 player createDiaryRecord ["Credits",[format [localize "STR_antistasi_journal_entry_header_Credits_1"],format [localize "STR_antistasi_journal_entry_text_Credits_1"]]];

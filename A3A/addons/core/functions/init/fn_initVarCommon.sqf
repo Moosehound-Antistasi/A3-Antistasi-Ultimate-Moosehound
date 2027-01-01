@@ -5,7 +5,6 @@
 
 scriptName "initVarCommon.sqf";
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 Info("initVarCommon started");
 
 ////////////////////////////////////
@@ -30,6 +29,7 @@ colorTeamPlayer = "colorGUER";
 colorRivals = "ColorBrown";
 respawnTeamPlayer = "respawn_guerrila";
 posHQ = getMarkerPos respawnTeamPlayer;
+
 
 ////////////////////////////////////////
 //     DECLARING PATCOM VARIABLES    ///
@@ -84,7 +84,7 @@ allCategories = allCategoriesExceptSpecial + specialCategories;
 Info("Starting mod detection");
 
 // Load the climate here for the moment, because we need it early and globally
-private _worldName = toLowerAnsi worldName;
+private _worldName = toLowerANSI worldName;
 A3A_climate = toLower (if (isText (missionConfigFile/"A3A"/"mapInfo"/_worldName/"climate")) then {
     getText (missionConfigFile/"A3A"/"mapInfo"/_worldName/"climate")
 } else {
@@ -98,6 +98,8 @@ A3A_loadedTemplateInfoXML = [];
 //Radio Detection
 A3A_hasTFAR = isClass (configFile >> "CfgPatches" >> "task_force_radio");
 A3A_hasACRE = isClass (configFile >> "cfgPatches" >> "acre_main");
+// TRE also registers acre_main and uses the ACRE radio API.
+A3A_hasTRE = isClass (configFile >> "CfgPatches" >> "tre_main");
 A3A_hasTFARBeta = isClass (configFile >> "CfgPatches" >> "tfar_static_radios");
 if (A3A_hasTFARBeta) then {A3A_hasTFAR = false};
 //ACE Detection
@@ -205,7 +207,12 @@ A3A_milBuildingWhitelist = A3A_buildingWhitelist + [
 	"LAND_CSJ_gunpit",
 	"LAND_uns_weapon_pit",
 	"csj_VCbunk01",
-	"Land_Vil_Tower"
+	"Land_Vil_Tower",
+	"A3U_StaticHolderSmall",
+	"A3U_StaticHolderMediumAT",
+	"A3U_StaticHolderMediumAA",
+	"A3U_StaticHolderLargeAT",
+	"A3U_StaticHolderLargeAA"
 ];
 A3A_buildingBlacklist = [
 	"Bridge_PathLod_base_F","Land_Slum_House03_F","Land_Bridge_01_PathLod_F","Land_Bridge_Asphalt_PathLod_F","Land_Bridge_Concrete_PathLod_F","Land_Bridge_HighWay_PathLod_F","Land_Bridge_01_F","Land_Bridge_Asphalt_F","Land_Bridge_Concrete_F","Land_Bridge_HighWay_F","Land_Canal_Wall_Stairs_F","warehouse_02_f",
@@ -334,7 +341,6 @@ A3A_medicalProps = [
 flareSounds = ["A3\Sounds_F\weapons\Flare_Gun\flaregun_1.wss", "A3\Sounds_F\weapons\Flare_Gun\flaregun_2.wss"];
 
 medicAnims = ["AinvPknlMstpSnonWnonDnon_medic_1","AinvPknlMstpSnonWnonDnon_medic0","AinvPknlMstpSnonWnonDnon_medic1","AinvPknlMstpSnonWnonDnon_medic2"];
-
 
 radioSoundsIn = ["a3\dubbing_radio_f\sfx\in2a.ogg", "a3\dubbing_radio_f\sfx\in2b.ogg", "a3\dubbing_radio_f\sfx\in2c.ogg"];
 radioSoundsMid = ["a3\dubbing_radio_f\sfx\radionoise1.ogg", "a3\dubbing_radio_f\sfx\radionoise2.ogg", "a3\dubbing_radio_f\sfx\radionoise3.ogg"];

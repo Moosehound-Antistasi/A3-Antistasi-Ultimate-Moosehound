@@ -8,7 +8,6 @@ params ["_plane", "_type"];
         Nothing
 */
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 private _validInput = false;
 private _loadout = [];
@@ -19,7 +18,7 @@ private _missileLauncher = [];
 private _bombRacks = [];
 private _diveParams = [];
 
-private _cfgPath = (configfile >> "A3U" >> "planeLoadouts");
+private _cfgPath = (configFile >> "A3U" >> "planeLoadouts");
 private _cfgAA = (_cfgPath >> "AA");
 private _cfgCASDIVE = (_cfgPath >> "CASDIVE");
 private _cfgCAS = (_cfgPath >> "CAS");
@@ -65,25 +64,25 @@ if ((typeOf _plane) in _cfg) exitWith
             _diveParams         = [(_cfgAA >> (typeOf _plane)), "diveParams", []] call BIS_fnc_returnConfigEntry;
         };
     };
-    if !(_mainGun isEqualTo "") then {
+    if (_mainGun isNotEqualTo "") then {
         _plane setVariable ["mainGun", _mainGun];
     };
-    if !(_rocketLauncher isEqualTo []) then {
+    if (_rocketLauncher isNotEqualTo []) then {
         _plane setVariable ["rocketLauncher", _rocketLauncher];
     };
-    if !(_missileLauncher isEqualTo []) then {
+    if (_missileLauncher isNotEqualTo []) then {
         _plane setVariable ["missileLauncher", _missileLauncher];
     };
-    if !(_bombRacks isEqualTo []) then {
+    if (_bombRacks isNotEqualTo []) then {
         _plane setVariable ["bombRacks", _bombRacks];
     };
-    if !(_diveParams isEqualTo []) then {
+    if (_diveParams isNotEqualTo []) then {
         _plane setVariable ["diveParams", _diveParams];
     } else {
         _plane setVariable ["diveParams", [1000, 600, 180, 55, 15, [0, 0]]]
     };
 
-    if !(_loadout isEqualTo []) then
+    if (_loadout isNotEqualTo []) then
     {
         Debug("Selected new loadout for plane, now equiping plane with it");
         {
@@ -92,14 +91,14 @@ if ((typeOf _plane) in _cfg) exitWith
         } forEach _loadout;
     } else {
         _loadout = getPylonMagazines _plane; // hacky fix, but better than the alternative
-        Debug_1("Selected default loadout for %1, now equiping plane with it. Consider giving it an actual loadout in ultimate\config\plane\cfgPlaneLoadouts.hpp", typeOf _plane);
+        Debug_1("Selected default loadout for %1, now equiping plane with it. Consider giving it an actual loadout in ultimate\config\plane\cfgPlaneLoadouts.hpp",typeOf _plane);
         {
             _plane setPylonLoadout [_forEachIndex + 1, _x, true];
             _plane setVariable ["loadout", _loadout];
         } forEach _loadout;
     };
 
-    Debug_2("Given plane class %1 a loadout of %2, from config", typeOf _plane, _loadout);
+    Debug_2("Given plane class %1 a loadout of %2, from config",typeOf _plane,_loadout);
 };
 
 if (_type == "CASDIVE") then
@@ -143,12 +142,14 @@ if (_type == "CASDIVE") then
             _plane setVariable ["bombRacks", ["Mk82BombLauncher"]];
             _plane setVariable ["diveParams", [1000, 600, 180, 60, 20, [0, 0]]];        // start (m), end (m), diveSpeed (m/s), dive start angle (deg), turnRate (deg/s), bombOffset (m)
         };
-        //Vanilla NATO JETS CAS
+        //Vanilla and E22 NATO JETS CAS
         case "Atlas_B_G_Plane_Fighter_01_F";
         case "Atlas_B_G_Plane_Fighter_01_ard_F";
         case "B_T_Plane_Fighter_01_F";
         case "B_USMC_Plane_Fighter_01_F";
         case "B_D_Plane_Fighter_01_F";
+        case "E22_B_JTF_Plane_Fighter_01_F";
+        case "E22_B_JTF_D_Plane_Fighter_01_F";
         case "B_Plane_Fighter_01_F":
         {
             _loadout = ["PylonRack_Bomb_SDB_x4","PylonMissile_1Rnd_BombCluster_01_F","PylonMissile_Bomb_GBU12_x1"];
@@ -256,6 +257,9 @@ if (_type == "CASDIVE") then
         case "UK3CB_ADA_I_Su25SM_CAS";
         case "UK3CB_KDF_B_Su25SM_CAS";
         case "UK3CB_ARD_O_Su25SM_CAS";
+        case "AFR_B_NTA_su25_Tan";
+        case "AFR_I_LDF_su25_Splinter";
+        case "AFR_O_Iran_su25_Iran";
         case "UK3CB_CW_SOV_O_LATE_Su25SM_CAS":
         {
             _loadout = ["rhs_mag_ofab250","rhs_mag_fab250","","","","","","","rhs_mag_R60M","rhs_mag_R60M","rhs_ASO2_CMFlare_Chaff_Magazine_x4"];
@@ -517,7 +521,6 @@ if (_type == "CASDIVE") then
             _plane setVariable ["diveParams", [1200, 350, 110, 55, 15, [3, 0]]];        // start (m), end (m), diveSpeed (m/s), dive start angle (deg), turnRate (deg/s), bombOffset (m)
         };
         case "3AS_BTLB_Bomber";
-        case "3AS_BTLB_Bomber_Shadow";
         case "3AS_BTLB_Bomber_RedLeader";
         case "3AS_BTLB_Bomber_Shadow":
         {
@@ -613,7 +616,7 @@ if (_type == "CASDIVE") then
         };
         default
         {
-            Error_1("Plane type %1 currently not supported for CASDIVE, please add the case!", typeOf _plane);
+            Error_1("Plane type %1 currently not supported for CASDIVE, please add the case!",typeOf _plane);
         };
     };
 };
@@ -634,7 +637,10 @@ if (_type == "CAS") then
             _plane setVariable ["rocketLauncher", ["missiles_DAR","Rocket_04_AP_Plane_CAS_01_F","Rocket_04_HE_Plane_CAS_01_F"]];
             _plane setVariable ["missileLauncher", ["missiles_SCALPEL","missiles_DAGR","Missile_AGM_02_Plane_CAS_01_F"]];
         };
-        //Vanilla CSAT CAS 
+        // Vanilla and E22 CAS
+        case "E22_B_RAF_Plane_CAS_02_dynamicLoadout_F";
+        case "E22_B_RAF_D_Plane_CAS_02_dynamicLoadout_F";
+        case "E22_B_RAF_A_Plane_CAS_02_dynamicLoadout_F";
         case "O_Plane_CAS_02_dynamicLoadout_F":
         {
             _loadout = ["PylonMissile_1Rnd_LG_scalpel","PylonRack_7Rnd_Rocket_50mm","PylonRack_20Rnd_Rocket_03_HE_F","PylonRack_1Rnd_Missile_AGM_01_F","PylonRack_4Rnd_LG_scalpel","PylonRack_6Rnd_Vikhr_missiles","PylonRack_19Rnd_Rocket_Skyfire","PylonRack_20Rnd_Rocket_03_AP_F","PylonRack_20Rnd_Rocket_80mm","PylonMissile_1Rnd_LG_scalpel"];
@@ -1057,7 +1063,6 @@ if (_type == "CAS") then
             _plane setVariable ["missileLauncher", ["weapon_AGM_65Launcher","3as_ARC_Missile_AGM","weapon_HARMLauncher"]];
         };
         case "3AS_BTLB_Bomber";
-        case "3AS_BTLB_Bomber_Shadow";
         case "3AS_BTLB_Bomber_RedLeader";
         case "3AS_BTLB_Bomber_Shadow":
         {
@@ -1303,7 +1308,7 @@ if (_type == "CAS") then
         };
         default
         {
-            Error_1("Plane type %1 currently not supported for CAS, please add the case!", typeOf _plane);
+            Error_1("Plane type %1 currently not supported for CAS, please add the case!",typeOf _plane);
         };
     };
 };
@@ -1339,22 +1344,27 @@ if (_type == "AA") then
             _loadout = ["PylonRack_1Rnd_Missile_AA_04_F","PylonRack_1Rnd_AAA_missiles","PylonRack_1Rnd_GAA_missiles","PylonWeapon_300Rnd_20mm_shells","PylonRack_1Rnd_GAA_missiles","PylonRack_1Rnd_AAA_missiles","PylonRack_1Rnd_Missile_AA_04_F"];
             _plane setVariable ["mainGun", "Twin_Cannon_20mm"];
         };
-        //Vanilla NATO Air superiority fighter
+        //Vanilla and E22 NATO Air superiority fighter
         case "Atlas_B_G_Plane_Fighter_01_Stealth_F";
         case "Atlas_B_G_Plane_Fighter_01_Stealth_ard_F";
         case "B_D_Plane_Fighter_01_Stealth_F";
         case "B_T_Plane_Fighter_01_Stealth_F";
         case "B_W_Plane_Fighter_01_Stealth_F";
+        case "E22_B_JTF_Plane_Fighter_01_stealth_F";
+        case "E22_B_JTF_D_Plane_Fighter_01_stealth_F";
         case "B_Plane_Fighter_01_Stealth_F":
         {
             _loadout = ["PylonRack_Missile_BIM9X_x2","PylonRack_Missile_BIM9X_x2","PylonRack_Missile_BIM9X_x2","PylonRack_Missile_BIM9X_x2","PylonMissile_Missile_BIM9X_x1","PylonMissile_Missile_BIM9X_x1","PylonMissile_Missile_AMRAAM_D_INT_x1","PylonMissile_Missile_AMRAAM_D_INT_x1","PylonMissile_Missile_AMRAAM_D_INT_x1","PylonMissile_Missile_AMRAAM_D_INT_x1","PylonMissile_Missile_AMRAAM_D_INT_x1","PylonMissile_Missile_AMRAAM_D_INT_x1"];
             _plane setVariable ["mainGun", "weapon_Fighter_Gun20mm_AA"];
             _plane setVariable ["missileLauncher", ["weapon_BIM9xLauncher","weapon_AMRAAMLauncher"]];
         };
-        //Vanilla CSAT Air superiority fighter
+        //Vanilla and E22 CSAT Air superiority fighters
         case "O_T_Plane_Fighter_02_Stealth_ghex_F";
         case "O_R_Plane_Fighter_02_Stealth_F";
         case "O_R_Plane_Fighter_02_Stealth_ard_F";
+        case "E22_B_RAF_Plane_Fighter_02_Stealth_F";
+        case "E22_B_RAF_D_Plane_Fighter_02_Stealth_F";
+        case "E22_B_RAF_A_Plane_Fighter_02_Stealth_F";
         case "O_Plane_Fighter_02_Stealth_F":
         {
             _loadout = ["magazine_Fighter02_Gun30mm_AA_x180","Laserbatteries","240Rnd_CMFlare_Chaff_Magazine","PylonMissile_Missile_AA_R73_x1","PylonMissile_Missile_AA_R73_x1","PylonMissile_Missile_AA_R77_x1","PylonMissile_Missile_AA_R77_x1","PylonMissile_Missile_AA_R77_INT_x1","PylonMissile_Missile_AA_R77_INT_x1","PylonMissile_Missile_AA_R77_INT_x1"];
@@ -1420,12 +1430,15 @@ if (_type == "AA") then
             _plane setVariable ["missileLauncher", ["weapon_AMRAAMLauncher"]];
         };
         //Vanilla-Aegis IND CAS //different case due to additional weapons not present in vanilla //in templates should use one of these classnames with proper variant skin
+        /*
+        // This case will never be selected due to earlier definition, will require additional logic or new classes to implement the desired behavior
         case "O_A_Plane_Fighter_03_dynamicLoadout_F";
         case "Atlas_O_T_Plane_Fighter_03_dynamicLoadout_F":
         {
             _loadout = ["PylonRack_19Rnd_Rocket_Skyfire","PylonRack_20Rnd_Rocket_03_HE_F","PylonRack_7Rnd_Rocket_50mm","PylonWeapon_300Rnd_20mm_shells","PylonRack_6Rnd_Vikhr_missiles"];
             _plane setVariable ["mainGun", "Twin_Cannon_20mm_gunpod"];
         };
+        */
         //RHS US Air superiority fighter
         case "rhsusf_f22":
         {
@@ -1436,7 +1449,6 @@ if (_type == "AA") then
             _loadout = ["rhs_mag_aim9m","rhs_mag_aim120","rhs_mag_aim120","rhs_mag_zpl20_mixed","rhs_mag_aim120","rhs_mag_aim120","rhs_mag_aim9m","rhsusf_ANALE40_CMFlare_Chaff_Magazine_x2"];
         };
         //RHS Russian Air superiority
-        case "rhs_mig29sm_vvs";
         case "rhs_mig29s_vvs";
         case "rhs_mig29sm_vvs";
         case "UK3CB_ARD_O_MIG29S";
@@ -1794,12 +1806,12 @@ if (_type == "AA") then
         };
         default
         {
-            Error_1("Plane type %1 currently not supported for AA, please add the case!", typeOf _plane);
+            Error_1("Plane type %1 currently not supported for AA, please add the case!",typeOf _plane);
         };
     };
 };
 
-if !(_loadout isEqualTo []) then
+if (_loadout isNotEqualTo []) then
 {
     Debug("Selected new loadout for plane, now equiping plane with it");
     {
@@ -1808,11 +1820,11 @@ if !(_loadout isEqualTo []) then
     } forEach _loadout;
 } else {
     _loadout = getPylonMagazines _plane; // hacky fix, but better than the alternative
-    Debug_1("Selected default loadout for %1, now equiping plane with it. Consider giving it an actual loadout in ultimate\config\plane\cfgPlaneLoadouts.hpp", typeOf _plane);
+    Debug_1("Selected default loadout for %1, now equiping plane with it. Consider giving it an actual loadout in ultimate\config\plane\cfgPlaneLoadouts.hpp",typeOf _plane);
     {
         _plane setPylonLoadout [_forEachIndex + 1, _x, true];
         _plane setVariable ["loadout", _loadout];
     } forEach _loadout;
 };
 
-Debug_2("Given plane class %1 a loadout of %2", typeOf _plane, _loadout);
+Debug_2("Given plane class %1 a loadout of %2",typeOf _plane,_loadout);

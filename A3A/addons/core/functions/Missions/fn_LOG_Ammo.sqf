@@ -1,13 +1,12 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_markerX"];
 
 if (!isServer and hasInterface) exitWith{};
 
-private _difficultX = if (random 10 < tierWar) then {true} else {false};
+private _difficultX = random 10 < tierWar;
 private _positionX = getMarkerPos _markerX;
-private _sideX = if (sidesX getVariable [_markerX,sideUnknown] == Occupants) then {Occupants} else {Invaders};
+private _sideX = [Invaders, Occupants] select (sidesX getVariable [_markerX,sideUnknown] == Occupants);
 private _faction = Faction(_sideX);
 private _limit = if (_difficultX) then {
 	30 call SCRT_fnc_misc_getTimeLimit
@@ -23,19 +22,19 @@ private _size = [_markerX] call A3A_fnc_sizeMarker;
 private _road = [_positionX] call A3A_fnc_findNearestGoodRoad;
 private _pos = position _road;
 _pos = _pos findEmptyPosition [1,60,_typeVehX];
-if (count _pos == 0) then {_pos = position _road};
+if (_pos isEqualTo []) then {_pos = position _road};
 
 private _taskId = "LOG" + str A3A_taskCount;
 [[teamPlayer,civilian],_taskId,[format [localize "STR_A3A_Missions_LOG_Ammo_task_desc",_nameDest,_displayTime],localize "STR_A3A_Missions_LOG_Ammo_task_header",_markerX],_pos,false,0,true,"rearm",true] call BIS_fnc_taskCreate;
 [_taskId, "LOG", "CREATED"] remoteExecCall ["A3A_fnc_taskUpdate", 2];
 
-waitUntil {sleep 1;(dateToNumber date > _dateLimitNum) or {(spawner getVariable _markerX != 2 and !(sidesX getVariable [_markerX,sideUnknown] == teamPlayer))}};
-private _bonus = if (_difficultX) then {2} else {1};
+waitUntil {sleep 1;(dateToNumber date > _dateLimitNum) or {(spawner getVariable _markerX != 2 and (sidesX getVariable [_markerX,sideUnknown] != teamPlayer))}};
+private _bonus = [1, 2] select (_difficultX);
 private _truckX = objNull;
 private _groupX = nil;
 private _groupX1 = nil;
 
-if ((spawner getVariable _markerX != 2) and !(sidesX getVariable [_markerX,sideUnknown] == teamPlayer)) then {
+if ((spawner getVariable _markerX != 2) and (sidesX getVariable [_markerX,sideUnknown] != teamPlayer)) then {
 	private _truckX = _typeVehX createVehicle _pos;
 	_truckX setDir (getDir _road);
 	[_truckX] spawn A3A_fnc_fillLootCrate;
@@ -57,7 +56,7 @@ if ((spawner getVariable _markerX != 2) and !(sidesX getVariable [_markerX,sideU
 	sleep 1;
 	if (random 10 < 33) then
 		{
-		_dog = [_groupX, "Fin_random_F",_positionX,[],0,"FORM"] call A3A_fnc_createUnit;
+		private _dog = [_groupX, "Fin_random_F",_positionX,[],0,"FORM"] call A3A_fnc_createUnit;
 		[_dog] spawn A3A_fnc_guardDog;
 		};
 

@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params["_vehicle", "_caller", "_actionID"];
 
 if(!isPlayer _caller) exitWith {
@@ -20,7 +19,7 @@ if(!alive _vehicle) exitWith
 
 private _vehCrew = crew _vehicle;
 private _aliveCrew = _vehCrew select {alive _x};
-if(count _aliveCrew == 0) exitWith
+if(_aliveCrew isEqualTo []) exitWith
 {
     [localize "STR_A3A_Base_breachVeh_header", localize "STR_A3A_Base_breachVeh_no_crew"] call SCRT_fnc_misc_deniedHint;
     _vehicle lock false;
@@ -84,9 +83,10 @@ private _fn_selectExplosive =
 
 _index = -1;
 
-private _needed = FactionGet(reb, (if(_isTank) then {"breachingExplosivesTank"} else {"breachingExplosivesAPC"}));
+private _breachKey = ["breachingExplosivesAPC", "breachingExplosivesTank"] select _isTank;
+private _needed = FactionGet(reb,_breachKey);
 private _explo = [_needed, _magazineArray] call _fn_selectExplosive;
-if(!(_explo isEqualTo [])) then
+if(_explo isNotEqualTo []) then
 {
     _explosive = _explo select 0;
     _explosiveCount = _explo select 1;
@@ -116,7 +116,12 @@ _caller setVariable ["breachVeh", _vehicle];
 _caller setVariable ["animsDone",false];
 _caller setVariable ["cancelBreach",false];
 
-private _action = _caller addAction [localize "STR_antistasi_actions_cancel_breaching", {(_this select 1) setVariable ["cancelBreach",true]},nil,6,true,true,"","(isPlayer _this) && (_this == vehicle _this)"];
+private _action = _caller addAction[
+    localize "STR_antistasi_actions_cancel_breaching", 
+    { (_this select 1) setVariable["cancelBreach", true] },
+    nil,6,true,true,"",
+    QUOTE(isPlayer _this && isNull objectParent _this)
+];
 _vehicle removeAction _actionID;
 
 _caller addEventHandler ["AnimDone",
@@ -126,7 +131,7 @@ _caller addEventHandler ["AnimDone",
 	if
   (
     (alive _vehicle) &&
-    {(_caller == vehicle _caller) &&
+    {(isNull objectParent _caller) &&
     {(_caller distance _vehicle < 8) &&
     {([_caller] call A3A_fnc_canFight) &&
     {(time <= (_caller getVariable ["timeToBreach",time])) &&
@@ -151,7 +156,7 @@ _caller removeAction _action;
 if
 (
   !alive _vehicle ||
-  {_caller != vehicle _caller || //TODO there was something about that on the optimisation page, look it up
+  {!isNull objectParent _caller ||
   {_caller distance _vehicle >= 8 ||
   {!([_caller] call A3A_fnc_canFight) ||
   {_caller getVariable ["cancelBreach",false]}}}}
@@ -175,7 +180,7 @@ for "_count" from 1 to _explosiveCount do
 [localize "STR_A3A_Base_breachVeh_header", localize "STR_A3A_Base_breachVeh_timer"] call A3A_fnc_customHint;
 sleep 10;
 
-private _hitPointsConfigPath = configFile >> "CfgVehicles" >> (typeOf _vehicle) >> "HitPoints";
+private _hitPointsConfigPath = (configOf _vehicle) >> "HitPoints";
 
 private _hullHitPoint = getText (_hitPointsConfigPath >> "HitHull" >> "name");
 private _currentDamage = _vehicle getHit _hullHitPoint;
@@ -203,12 +208,12 @@ _vehicle setHit [_bodyHitPoint, _result];
 
 if(((damage _vehicle) + _damageDealt) > 0.9) exitWith
 {
-  private _bomb = "SatchelCharge_Remote_Ammo_Scripted" createVehicle (getPos _vehicle);
+  private _bomb = "SatchelCharge_Remote_Ammo_Scripted" createVehicle getPos _vehicle;
   _bomb setDamage 1;
   _vehicle setDamage 1;
 };
 
-playSound3D [ "A3\Sounds_F\environment\ambient\battlefield\battlefield_explosions3.wss", _vehicle, false, (getPos _vehicle), 4, 1, 0 ];
+playSound3D["A3\Sounds_F\environment\ambient\battlefield\battlefield_explosions3.wss", _vehicle, false, getPosASL _vehicle, 4, 1, 0];
 
 sleep 0.5;
 _vehicle lock 0;

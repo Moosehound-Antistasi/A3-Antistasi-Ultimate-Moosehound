@@ -1,6 +1,5 @@
 #include "Constants.inc"
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 Info("Helicopter slingload cargo Event Init.");
 
@@ -18,7 +17,7 @@ if (isNil "_player") exitWith {
 
 private _originPosition = position _player;
 
-Info_2("%1 will be used as center of the event at %2 position.", name _player, str _originPosition);
+Info_2("%1 will be used as center of the event at %2 position.",name _player,str _originPosition);
 
 private _potentialOutposts = (outposts + milbases + airportsX + resourcesX + factories) select {
     sidesX getVariable [_x, sideUnknown] != teamPlayer && {(getMarkerPos _x) distance2D _player < distanceSPWN*5}
@@ -34,7 +33,7 @@ if ((_potentialOutposts isEqualTo []) && (_potentialControl isEqualTo [])) exitW
 
 private _outpost = locationNull;
 
-if ((random 100 <= 40) && !(_potentialControl isEqualTo [])) then {
+if ((random 100 <= 40) && _potentialControl isNotEqualTo []) then {
  	_outpost = selectRandom _potentialControl;
 } else {
 	_outpost = selectRandom _potentialOutposts;
@@ -73,7 +72,7 @@ private _heliVehicleData = [_actualspawnPosition, 90, _HeliClass, _side] call A3
 
 private _heliVehicle = _heliVehicleData select 0;
 private _lootCrateTest = [_ammoBoxType, _actualspawnPosition, 20, 5, true] call A3A_fnc_safeVehicleSpawn;
-if !(_heliVehicle canSlingLoad _lootCrateTest) exitwith {
+if !(_heliVehicle canSlingLoad _lootCrateTest) exitWith {
     Info("Your heli can't do shit, rerolling.");
     [VEH_SLINGLOADTRANSPORT] remoteExecCall ["SCRT_fnc_encounter_selectAndExecuteEvent", 2];
 };
@@ -94,7 +93,7 @@ if (_HeliClass == "O_Heli_Transport_04_F") then {
 		(_faction get "vehiclesMilitiaAPCs") + (_faction get "vehiclesAPCs") + (_faction get "vehiclesIFVs") + _csatPods);
 		_lootCrate = _lootcrateType createVehicle _actualspawnPosition;
 		deleteVehicle _lootCrate;
-		if (_heliVehicle canSlingLoad _lootCrate) exitwith {
+		if (_heliVehicle canSlingLoad _lootCrate) exitWith {
 			deleteVehicle _lootCrate;
 		};
 		deleteVehicle _lootCrate;
@@ -119,7 +118,7 @@ if (_HeliClass == "O_Heli_Transport_04_F") then {
 			[_lootCrate] call A3A_Logistics_fnc_addLoadAction;
 		};
 		if (_lootcrateType == "Land_Pod_Heli_Transport_04_covered_F" || _lootcrateType == "Land_Pod_Heli_Transport_04_bench_F") then {
-			_heliInfGroup = [_actualspawnPosition, _side, _specOpsArray] call A3A_fnc_spawnGroup;
+			private _heliInfGroup = [_actualspawnPosition, _side, _specOpsArray] call A3A_fnc_spawnGroup;
 			_groups pushBack _heliInfGroup;
 			{
     			_x assignAsCargo _lootCrate; 
@@ -136,8 +135,8 @@ if (_HeliClass == "O_Heli_Transport_04_F") then {
 		};
 		if !(_lootcrateType in _csatPods) then {
 			_lootCrate = [_lootcrateType, _actualspawnPosition, 40, 5, true] call A3A_fnc_safeVehicleSpawn;
-			_unitType = [_side, _lootCrate] call A3A_fnc_crewTypeForVehicle;
-			_group = [_side, _lootCrate, _unitType] call A3A_fnc_createVehicleCrew;
+			private _unitType = [_side, _lootCrate] call A3A_fnc_crewTypeForVehicle;
+			private _group = [_side, _lootCrate, _unitType] call A3A_fnc_createVehicleCrew;
 		};
 	} else {
 		_lootCrate = [_ammoBoxType, _actualspawnPosition, 40, 5, true] call A3A_fnc_safeVehicleSpawn;
@@ -153,7 +152,7 @@ if (_HeliClass == "O_Heli_Transport_04_F") then {
 		(_faction get "vehiclesAA") + (_faction get "vehiclesLightTanks") + (_faction get "vehiclesMilitiaAPCs") + (_faction get "vehiclesAPCs") + (_faction get "vehiclesIFVs") + _regPods);
 		_lootCrate = _lootcrateType createVehicle _actualspawnPosition;
 		deleteVehicle _lootCrate;
-		if (_heliVehicle canSlingLoad _lootCrate) exitwith {
+		if (_heliVehicle canSlingLoad _lootCrate) exitWith {
 			deleteVehicle _lootCrate;
 		};
 		deleteVehicle _lootCrate;
@@ -161,9 +160,7 @@ if (_HeliClass == "O_Heli_Transport_04_F") then {
 		sleep 0.08;
 	};
 	deleteVehicle _lootCrate;
-	{
-		_heliVehicle deleteVehicleCrew _x;
-	} forEach crew _heliVehicle;
+	deleteVehicleCrew _heliVehicle;
 	deleteVehicle _heliVehicle;
 	if (_HeliClass canSlingLoad _lootcrateType) then {
 		if (_lootcrateType == "B_Slingload_01_Cargo_F" || _lootcrateType == "B_Slingload_01_Ammo_F") then {
@@ -177,8 +174,8 @@ if (_HeliClass == "O_Heli_Transport_04_F") then {
 			[_lootCrate] call A3A_Logistics_fnc_addLoadAction;
 		};
 		if !(_lootcrateType in _regPods) then {
-			_unitType = [_side, _lootCrate] call A3A_fnc_crewTypeForVehicle;
-			_group = [_side, _lootCrate, _unitType] call A3A_fnc_createVehicleCrew;
+			private _unitType = [_side, _lootCrate] call A3A_fnc_crewTypeForVehicle;
+			private _group = [_side, _lootCrate, _unitType] call A3A_fnc_createVehicleCrew;
 		};
 	} else {
 		_lootCrate = [_ammoBoxType, _actualspawnPosition, 15, 5, true] call A3A_fnc_safeVehicleSpawn;
@@ -191,7 +188,7 @@ if (_HeliClass == "O_Heli_Transport_04_F") then {
 sleep 1;
 private _heliVehicleData = [_actualspawnPosition, 90, _HeliClass, _side] call A3A_fnc_spawnVehicle;
 
-private _heliVehicle = _heliVehicleData select 0;
+_heliVehicleData params ["_heliVehicle", "_heliVehicleCrew", "_heliGroup"];
 _heliVehicle setSlingLoad _lootCrate;
 _lootCrate allowDamage false; ///not sure about this
 _heliVehicle setVelocity [20,0,0];
@@ -210,9 +207,7 @@ _heliVehicle flyInHeight _midHeight;
 _heliVehicle limitSpeed 150;
 [_heliVehicle, _side] call A3A_fnc_AIVEHinit;
 
-private _heliVehicleCrew = _heliVehicleData select 1;
 {[_x] call A3A_fnc_NATOinit} forEach _heliVehicleCrew;
-private _heliGroup = _heliVehicleData select 2;
 
 [_heliVehicle, localize "STR_marker_logistics_heli", false] spawn A3A_fnc_inmuneConvoy;	
 _groups pushBack _heliGroup;
@@ -243,7 +238,7 @@ sleep 4;
 private _InfGroup = grpNull;
 
 if (_outpost in _potentialControl) then {
-	_SlingloadPositionActuall = [_outpostPosition, 40, 100, 10, 0, 5, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
+	private _SlingloadPositionActuall = [_outpostPosition, 40, 100, 10, 0, 5, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
 	_InfGroup = [_SlingloadPositionActuall, _side, _specOpsArray] call A3A_fnc_spawnGroup;
 	{[_x] call A3A_fnc_NATOinit} forEach units _InfGroup;
 	_InfGroup setBehaviourStrong "SAFE";

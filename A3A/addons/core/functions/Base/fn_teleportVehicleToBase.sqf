@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 private _vehicle = param [0];
 if (isNil "_vehicle" or isNull _vehicle) exitWith {};
 private _boundingSphereDiameter = ((boundingBox _vehicle) select 2) + 1;
@@ -7,8 +6,8 @@ private _boundingSphereDiameter = ((boundingBox _vehicle) select 2) + 1;
 private _possiblePosition = [];
 private _newPosition = for "_i" from 1 to 20 do {
  private _possiblePosition = [(getMarkerPos respawnTeamPlayer), 20, 60, _boundingSphereDiameter, 0, 0.3] call BIS_fnc_findSafePos;
- private _checkedPosition =  if (count _possiblePosition > 0) then { _possiblePosition findEmptyPosition [0,0, typeOf _vehicle]; } else {[]};
- if (count _checkedPosition > 0) exitWith {_checkedPosition};
+ private _checkedPosition =  if (_possiblePosition isNotEqualTo []) then { _possiblePosition findEmptyPosition [0,0, typeOf _vehicle]; } else {[]};
+ if (_checkedPosition isNotEqualTo []) exitWith {_checkedPosition};
 };
 
 if (count _newPosition == 0) exitWith {

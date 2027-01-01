@@ -1,11 +1,10 @@
 
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 Info("InitGarrisons started");
 
 // This function is now only called for a new game
 
-_fnc_initGarrison =
+private _fnc_initGarrison =
 {
     params ["_marker", "_occGroups", "_invGroups"];
     private _garrNum = [_marker] call A3A_fnc_garrisonSize;
@@ -30,7 +29,7 @@ if (gameMode == 3) then
         _updateMarkers pushBackUnique _x;
     } forEach (markersX - ["Synd_HQ"]);
 };
-{ _x call A3A_fnc_mrkUpdate } forEach _updateMarkers;
+[_updateMarkers] call A3U_fnc_mrkUpdateBulk;
 
 
 private _occGroups = ((A3A_faction_occ get "groupsTierSquads") apply {_x select 1}) + ((A3A_faction_occ get "groupsTierMedium") apply {_x select 1});

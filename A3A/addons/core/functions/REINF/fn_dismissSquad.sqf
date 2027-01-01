@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_groups"];
 
@@ -10,7 +9,7 @@ private _resourcesFIA = 0;
 private _leave = false;
 
 {
-	if ((groupID _x) in ["MineF", "Watch", "Post", "Road"]
+	if ((groupId _x) in ["MineF", "Watch", "Post", "Road"]
 		|| { isPlayer (leader _x)
 		|| { (units _x) findIf { _x == petros } != -1 }})
 	exitWith { _leave = true; };
@@ -18,7 +17,7 @@ private _leave = false;
 
 if (_leave) exitWith {[localize "STR_generic_dismiss_squads", localize "STR_A3A_reinf_dismiss_squad_no_special_squads"] call A3A_fnc_customHint;};
 
-_pos = getMarkerPos respawnTeamPlayer;
+private _pos = getMarkerPos respawnTeamPlayer;
 
 {
 	theBoss sideChat format [localize "STR_chats_send_back_to_base", _x,name petros];
@@ -43,7 +42,7 @@ private _assignedVehicles =	[];
 			{
 				_assignedVehicles pushBackUnique (assignedVehicle _x);
 			};
-			_backpck = backpack _x;
+			private _backpck = backpack _x;
 			if (_backpck != "") then
 			{
                 private _assemblesTo = getText (configFile/"CfgVehicles"/_backpck/"assembleInfo"/"assembleTo");
@@ -64,13 +63,18 @@ private _assignedVehicles =	[];
 {
 	private _veh = _x;
 	if !(typeOf _veh in FactionGet(all,"vehiclesReb")) then { continue };
-	_resourcesFIA = _resourcesFIA + ([typeOf _veh] call A3A_fnc_vehiclePrice);
+	[_veh, clientOwner, call HR_GRG_dLock, player] remoteExecCall ["HR_GRG_fnc_addVehicle",2];
 	{
 		if !(typeOf _x in FactionGet(all,"vehiclesReb")) then { continue };
-		_resourcesFIA = _resourcesFIA + ([typeOf _x] call A3A_fnc_vehiclePrice);
+		_resourcesFIA = _resourcesFIA + (([typeOf _x] call A3A_fnc_vehiclePrice) / 2);
 		deleteVehicle _x;
 	} forEach attachedObjects _veh;
-	deleteVehicle _veh;
+
+	uiSleep 1; // If vehicle is still alive (hasn't been garaged), just sell it
+	if (alive _veh) then {
+		_resourcesFIA = _resourcesFIA + (([typeOf _x] call A3A_fnc_vehiclePrice) / 2);
+		deleteVehicle _veh;
+	};
 } forEach _assignedVehicles;
 
-_nul = [_hr,_resourcesFIA] remoteExec ["A3A_fnc_resourcesFIA",2];
+[_hr,_resourcesFIA] remoteExec ["A3A_fnc_resourcesFIA",2];

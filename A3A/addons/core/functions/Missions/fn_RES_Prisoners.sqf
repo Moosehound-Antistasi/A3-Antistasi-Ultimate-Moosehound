@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_markerX"];
 
@@ -36,7 +35,7 @@ for "_i" from 0 to (count _houses) - 1 do {
 	if (count _posHouse > 1) then {_potentials pushBack _houseX};
 };
 
-if (count _potentials > 0) then {
+if (_potentials isNotEqualTo []) then {
 	_houseX = selectRandom _potentials;
 	_posHouse = [_houseX] call BIS_fnc_buildingPositions;
 	_countX = (count _posHouse) - 1;
@@ -44,7 +43,7 @@ if (count _potentials > 0) then {
 } else {
 	_countX = round random 7;
 	for "_i" from 0 to _countX do {
-		_postmp = [_positionX, 5, random 360] call BIS_Fnc_relPos;
+		private _postmp = [_positionX, 5, random 360] call BIS_Fnc_relPos;
 		_posHouse pushBack _postmp;
 	};
 };
@@ -76,7 +75,7 @@ sleep 5;
 
 {_x allowDamage true} forEach _POWS;
 
-waitUntil {sleep 1; {alive _x} count _POWs == 0 or {{(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 50)} count _POWs > 0 or {dateToNumber date > _dateLimitNum}}};
+waitUntil {sleep 1; _POWs findIf {alive _x} == -1 or {{(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 50)} count _POWs > 0 or {dateToNumber date > _dateLimitNum}}};
 
 if (dateToNumber date > _dateLimitNum) then {
 	if (spawner getVariable _markerX == 2) then {
@@ -97,22 +96,26 @@ if (dateToNumber date > _dateLimitNum) then {
 	};
 };
 
-waitUntil {sleep 1; {alive _x} count _POWs == 0 or {{(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 50)} count _POWs > 0}};
+waitUntil {sleep 1; _POWs findIf {alive _x} == -1 or {{(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 50)} count _POWs > 0}};
 
-private _bonus = if (_difficultX) then {2} else {1};
+private _bonus = [1, 2] select (_difficultX);
 
-if ({alive _x} count _POWs == 0) then {
+if (_POWs findIf {alive _x} == -1) then {
 	[_taskId, "RES", "FAILED"] call A3A_fnc_taskSetState;
 	{[_x,false] remoteExec ["setCaptive",0,_x]; _x setCaptive false} forEach _POWs;
-	[-10*_bonus,theBoss] call A3A_fnc_addScorePlayer;
+	[-5*_bonus,theBoss] call A3A_fnc_addScorePlayer;
 } else {
 	sleep 5;
 	[_taskId, "RES", "SUCCEEDED"] call A3A_fnc_taskSetState;
+
+	private _hrMultiplier = overallHRGain / 100;
+	private _invertedMultiplier = 2 - _hrMultiplier; 
+
 	_countX = {(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 150)} count _POWs;
-	_hr = 2 * (_countX);
-	_resourcesFIA = 100 * _countX*_bonus;
+	private _hr = ceil((2 * _countX) * _invertedMultiplier);
+	private _resourcesFIA = 100 * _countX*_bonus;
 	[_hr,_resourcesFIA] remoteExec ["A3A_fnc_resourcesFIA",2];
-	[0,10*_bonus,_positionX] remoteExec ["A3A_fnc_citySupportChange",2];
+	[0,5*_bonus,_positionX] remoteExec ["A3A_fnc_citySupportChange",2];
 	[Occupants, -(_countX * 1.5), 90] remoteExec ["A3A_fnc_addAggression",2];
 
 	{
@@ -124,7 +127,7 @@ if ({alive _x} count _POWs == 0) then {
 	[_bonusAmount,theBoss] call A3A_fnc_addScorePlayer;
     [(_bonusAmount*10),theBoss, true] call A3A_fnc_addMoneyPlayer;
 
-	{[_x] join _grpPOW; [_x] orderGetin false} forEach _POWs;
+	{[_x] join _grpPOW; [_x] orderGetIn false} forEach _POWs;
 };
 
 sleep 60;

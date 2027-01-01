@@ -1,5 +1,5 @@
+#include "..\UILayouts\ids.inc"
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 
 params ["_mode"];
@@ -28,7 +28,7 @@ if(_mode == "ADD") then {
                 [_pos, outpostCost select 0, outpostCost select 1, clientOwner] remoteExec ["SCRT_fnc_outpost_createWatchpost", 2];
 
                 ["REMOVE"] call SCRT_fnc_ui_establishOutpostEventHandler;
-                ctrlSetFocus ((findDisplay 60000) displayCtrl 2700);
+                                ctrlSetFocus ((findDisplay A3A_IDD_COMMANDER_MENU) displayCtrl A3A_IDC_COMMANDER_MENU_GARRISON_DESCRIPTION_TITLE);
                 [] spawn {
                     sleep 0.01;
                     closeDialog 0;
@@ -49,7 +49,7 @@ if(_mode == "ADD") then {
                 [_pos, outpostCost select 0, outpostCost select 1, clientOwner] remoteExec ["SCRT_fnc_outpost_createRoadblock", 2];
 
                 ["REMOVE"] call SCRT_fnc_ui_establishOutpostEventHandler;
-                ctrlSetFocus ((findDisplay 60000) displayCtrl 2700);
+                                ctrlSetFocus ((findDisplay A3A_IDD_COMMANDER_MENU) displayCtrl A3A_IDC_COMMANDER_MENU_GARRISON_DESCRIPTION_TITLE);
                 [] spawn {
                     sleep 0.01;
                     closeDialog 0;
@@ -93,7 +93,7 @@ if(_mode == "ADD") then {
                 };
 
                 ["REMOVE"] call SCRT_fnc_ui_establishOutpostEventHandler;
-                ctrlSetFocus ((findDisplay 60000) displayCtrl 2700);
+                ctrlSetFocus ((findDisplay A3A_IDD_COMMANDER_MENU) displayCtrl A3A_IDC_COMMANDER_MENU_GARRISON_DESCRIPTION_TITLE);
                 [] spawn {
                     sleep 0.01;
                     closeDialog 0;

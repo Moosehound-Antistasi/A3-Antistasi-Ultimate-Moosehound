@@ -1,5 +1,4 @@
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 /*
 	author: Socrates
@@ -9,37 +8,26 @@ FIX_LINE_NUMBERS()
 params ["_vehicle", "_radius", ["_overridePosition",[]]];
 
 private _time = serverTime;
+private _looter = remoteExecutedOwner;
 
-if (_overridePosition isEqualTo [] && {[getPosATL player, _radius] call A3A_fnc_enemyNearCheck}) exitWith {
-    if (hasInterface) then {
-        {
-            [localize "STR_antistasi_actions_looter_enemies_nearby"] remoteExecCall ["systemChat", _x];
-        } forEach ([_radius, _vehicle] call SCRT_fnc_common_getNearPlayers);
-        playSound "A3AP_UiFailure";
-	};
+if (_overridePosition isEqualTo [] && {[getPosATL _vehicle, _radius] call A3A_fnc_enemyNearCheck}) exitWith {
+    [localize "STR_antistasi_actions_loot_around_text", localize "STR_antistasi_actions_looter_enemies_nearby"] remoteExecCall ["SCRT_fnc_misc_deniedHint", _looter];
 };
 
 if ((_time - (_vehicle getVariable ["lastLooted", -10])) < 10) exitWith {
-	if (hasInterface) then {
-        {
-            [localize "STR_antistasi_actions_looter_cooldown_text"] remoteExecCall ["systemChat", _x];
-        } forEach ([_radius, _vehicle] call SCRT_fnc_common_getNearPlayers);
-        playSound "A3AP_UiFailure";
-	};
+	[localize "STR_antistasi_actions_loot_around_text", localize "STR_antistasi_actions_looter_cooldown_text"] remoteExecCall ["SCRT_fnc_misc_deniedHint", _looter];
 };
 _vehicle setVariable ["lastLooted", _time, true];
 
-private _position = if (!(_overridePosition isEqualTo [])) then {_overridePosition} else {position _vehicle};
+private _position = if (_overridePosition isNotEqualTo []) then {_overridePosition} else {position _vehicle};
 private _supplies = (_position nearSupplies _radius) select {
     ((_x isKindOf "Man" && !(alive _x)) || 
-    {(typeOf _x) in ([FactionGet(inv, "surrenderCrate"), FactionGet(occ, "surrenderCrate"), FactionGet(riv, "surrenderCrate"), "WeaponHolderSimulated", "GroundWeaponHolder", "WeaponHolder"])}) &&
+    {(typeOf _x) in ([FactionGet(inv,"surrenderCrate"), FactionGet(occ,"surrenderCrate"), FactionGet(riv,"surrenderCrate"), "WeaponHolderSimulated", "GroundWeaponHolder", "WeaponHolder"])}) &&
     !(_x getVariable ["isLooted", false])
 };
 
 if(_supplies isEqualTo []) exitWith {
-    {
-        localize "STR_antistasi_actions_no_loot_text" remoteExec ["systemChat", _x];
-    } forEach ([_radius, _vehicle] call SCRT_fnc_common_getNearPlayers);
+    [localize "STR_antistasi_actions_loot_around_text", localize "STR_antistasi_actions_no_loot_text"] remoteExecCall ["SCRT_fnc_misc_deniedHint", _looter];
 };
 
 private _moneyEarned = 0;
@@ -47,12 +35,12 @@ private _moneyEarned = 0;
 private _data = [];
 
 {
-    _lootContainer = _x;
+    private _lootContainer = _x;
 
-    _magazines = magazineCargo _lootContainer;
-    _weaponsWithAttachments = weaponsItems _lootContainer;
-    _items = itemCargo _lootContainer;
-    _backpacks = backpackCargo _lootContainer;
+    private _magazines = magazineCargo _lootContainer;
+    private _weaponsWithAttachments = weaponsItems _lootContainer;
+    private _items = itemCargo _lootContainer;
+    private _backpacks = backpackCargo _lootContainer;
 
     if ((lootCrateUnlockedItems isEqualTo true)) then {
 
@@ -68,10 +56,10 @@ private _data = [];
 
     };
     
-    if (count _magazines > 0) then {
+    if (_magazines isNotEqualTo []) then {
         {
             if(_x in arrayMoney) then {
-                _moneyIndex = arrayMoney find _x;
+                private _moneyIndex = arrayMoney find _x;
                 if (_moneyIndex isNotEqualTo -1) then {
                     _moneyEarned = _moneyEarned + (arrayMoneyAmount select _moneyIndex);
                 };
@@ -81,21 +69,21 @@ private _data = [];
         } forEach _magazines;
     };
 
-    if (count _backpacks > 0) then {
+    if (_backpacks isNotEqualTo []) then {
         {
             if ((lootCrateUnlockedItems isEqualTo true) && {_x in unlockedBackpacks}) exitWith {};
             _vehicle addBackpackCargoGlobal [_x, 1];
         } forEach _backpacks;
     };
 
-    if (count _items > 0) then {
+    if (_items isNotEqualTo []) then {
         {
             if ((lootCrateUnlockedItems isEqualTo true) && {_x in unlockedItems}) exitWith {};
             _vehicle addItemCargoGlobal [_x, 1];
         } forEach _items;
     };
 
-    if (count _weaponsWithAttachments > 0) then {
+    if (_weaponsWithAttachments isNotEqualTo []) then {
         {
             if ((lootCrateUnlockedItems isEqualTo true) && {_x in unlockedWeapons}) exitWith {};
             _vehicle addWeaponWithAttachmentsCargoGlobal [_x, 1];
@@ -125,7 +113,7 @@ private _data = [];
 
             };
             
-            if (count _assignedItems > 0) then {
+            if (_assignedItems isNotEqualTo []) then {
                 {
                     _vehicle addItemCargoGlobal [_x,1];
                     _lootContainer unassignItem _x;
@@ -133,10 +121,10 @@ private _data = [];
                 } forEach _assignedItems;
             };
 
-            if (count _lootContainerMagazines > 0) then {
+            if (_lootContainerMagazines isNotEqualTo []) then {
                 {
                     if (_x in arrayMoney) then {
-                        _moneyIndex = arrayMoney find _x;
+                        private _moneyIndex = arrayMoney find _x;
                         if(_moneyIndex isNotEqualTo -1) then {
                             _moneyEarned = _moneyEarned + (arrayMoneyAmount select _moneyIndex);
                         };
@@ -165,7 +153,7 @@ private _data = [];
                 removeBackpackGlobal _lootContainer;
             };
 
-            if (count _lootContainerWeapons > 0) then {
+            if (_lootContainerWeapons isNotEqualTo []) then {
                 {
                     if ((lootCrateUnlockedItems isEqualTo true) && {_x in unlockedWeapons}) exitWith {_lootContainer removeWeaponGlobal _x};
                     _lootContainer addWeaponWithAttachmentsCargoGlobal [_x, 1];
@@ -184,22 +172,20 @@ private _data = [];
 
 
 if (_moneyEarned > 0) then {
-    _allPlayers = call SCRT_fnc_misc_getRebelPlayers;
-    _playersCount = count _allPlayers;
+    private _allPlayers = call SCRT_fnc_misc_getRebelPlayers;
+    private _playersCount = count _allPlayers;
     
     if (_playersCount > 0) then {
-        _incomePerPlayer = round(_moneyEarned / _playersCount);
+        private _incomePerPlayer = round(_moneyEarned / _playersCount);
         {
             [_incomePerPlayer, _x] call A3A_fnc_addMoneyPlayer;
         } forEach _allPlayers;
 
-        [localize "STR_antistasi_actions_common_notifications_money_found_title", localize "STR_antistasi_actions_common_notifications_money_found_text"] remoteExecCall ["A3A_fnc_customHint", [teamPlayer, civilian]];
+        [localize "STR_antistasi_actions_common_notifications_money_found_title", localize "STR_antistasi_actions_common_notifications_money_found_text"] remoteExecCall [QFUNCMAIN(customHint), [teamPlayer, civilian]];
     };
 };
 
-private _volume = if (_overridePosition isNotEqualTo []) then {500} else {_radius};
+private _volume = [_radius, 500] select (_overridePosition isNotEqualTo []);
 playSound3D ["x\A3A\addons\core\Sounds\Misc\LootSuccess.ogg", _vehicle, false, getPosASL _vehicle, 3, 1, _volume];
 
-{
-    localize "STR_antistasi_actions_successful_loot_text" remoteExec ["systemChat", _x];
-} forEach ([_radius, _vehicle] call SCRT_fnc_common_getNearPlayers);
+[localize "STR_antistasi_actions_loot_around_text", localize "STR_antistasi_actions_successful_loot_text"] remoteExecCall [QFUNCMAIN(customHint), _looter];

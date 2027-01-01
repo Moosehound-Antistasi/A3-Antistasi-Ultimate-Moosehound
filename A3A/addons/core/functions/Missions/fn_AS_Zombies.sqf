@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_markerX"];
 
@@ -65,7 +64,9 @@ waitUntil {
 	((call SCRT_fnc_misc_getRebelPlayers) inAreaArray [_positionX, 600, 600] isNotEqualTo []) || {dateToNumber date > _dateLimitNum}
 };
 
-if (dateToNumber date > _dateLimitNum) exitWith {};
+if (dateToNumber date > _dateLimitNum) exitWith {
+	[_taskId, "AS", "FAILED", true] call A3A_fnc_taskSetState;
+};
 
 private _groupZombies = createGroup Invaders;
 [8, 3, (random [5,7,9]), _positionX, _groupZombies, _taskId] spawn A3U_fnc_spawnZombieWaves;
@@ -80,7 +81,7 @@ waitUntil {
 if (dateToNumber date > _dateLimitNum) then {
 	[_taskId, "AS", "FAILED", true] call A3A_fnc_taskSetState;
 
-    destroyedSites = destroyedSites + [_markerX];
+    destroyedSites pushBackUnique _markerX;
     publicVariable "destroyedSites";
 
     [_markerX] call A3A_fnc_destroyCity;

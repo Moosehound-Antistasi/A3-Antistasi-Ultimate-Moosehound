@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_groupX", "_typeX"];
 
@@ -8,7 +7,7 @@ private _morty0 = units _groupX select 0;
 private _morty1 = units _groupX select 1;
 
 (getArray (configFile/"CfgVehicles"/_typeX/"assembleInfo"/"dissasembleTo")) params ["_b0", "_b1"];
-_morty0 setVariable ["typeOfSoldier", if (_typeX in FactionGet(reb,"staticMGs")) then { "StaticGunner" } else { "StaticMortar" }];
+_morty0 setVariable ["typeOfSoldier", ["StaticMortar", "StaticGunner"] select (_typeX in FactionGet(reb,"staticMGs"))];
 while {(alive _morty0) and (alive _morty1)} do
 	{
 	waitUntil {sleep 1; {((unitReady _x) and (alive _x))} count units _groupX == count units _groupX};
@@ -27,7 +26,7 @@ while {(alive _morty0) and (alive _morty1)} do
 	[_morty1] allowGetIn true;
 	[_mortarX, side _groupX] call A3A_fnc_AIVEHinit;
 
-	waitUntil {sleep 1; ({!(alive _x)} count units _groupX != 0) or !(unitReady _morty0)};
+	waitUntil {sleep 1; !unitReady _morty0 || {units _groupX findIf {!alive _x} != -1}};
 
 	if (({(alive _x)} count units _groupX == count units _groupX) and !(unitReady _morty0)) then
 		{

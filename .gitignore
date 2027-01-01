@@ -1,5 +1,8 @@
+# dot-files, backups
 .vscode/
-.github/
+.exclude/
+.github/*
+!.github/workflows/
 .hemttout/
 .idea/
 *.biprivatekey
@@ -7,7 +10,11 @@
 *.pbo
 *.pbo.bak
 *.png
+*.blend1
 AntistasiBuilder.cfg
+
+# HEMTT local build flag
+A3A/.local
 
 #Ignore mission files that have been copied to A3-Antistasi
 A3-Antistasi/description.ext
@@ -25,7 +32,7 @@ Antistasi-Ultimate.biprivatekey
 #Ignore Python bytecode files and bytecode-cache folder
 __pycache__/
 build/
-release/
+release*/
 dev/
 Tools/TownGenerator/output.txt
 Tools/csvparser/output/*.txt

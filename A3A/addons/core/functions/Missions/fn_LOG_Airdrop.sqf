@@ -1,18 +1,17 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 //Mission: Catch airdrop
 if (!isServer and hasInterface) exitWith{};
 
 params ["_markerX"];
 
-Info ("Airdrop mission init.");
+Info("Airdrop mission init.");
 
 private _vehicles = [];
 private _groups = [];
 private _boxes = [];
 
-private _sideX = if (sidesX getVariable [_markerX, sideUnknown] == Occupants) then {Occupants} else {Invaders};
+private _sideX = [Invaders, Occupants] select (sidesX getVariable [_markerX, sideUnknown] == Occupants);
 private _faction = Faction(_sideX);
 private _difficultX = random 10 < tierWar;
 private _positionX = getMarkerPos _markerX;
@@ -83,7 +82,7 @@ private _escortVeh = _escortVehicleData select 0;
 
 private _infantrySquadArray  = [_escortClass, _sideX] call A3A_fnc_cargoSeats;
 
-Info_2("Vehicle: %1, infantry array: %2", _escortClass, str _infantrySquadArray);
+Info_2("Vehicle: %1, infantry array: %2",_escortClass,str _infantrySquadArray);
 
 private _vehCrew = crew _escortVeh;
 {[_x] call A3A_fnc_NATOinit} forEach _vehCrew;
@@ -103,7 +102,7 @@ private _groupX = [_squad1Position, _sideX, _typeGroup] call A3A_fnc_spawnGroup;
 } forEach units _groupX;
 deleteGroup _groupX;
 
-_infGroup1 = [_squad1Position, _sideX, _infantrySquadArray] call A3A_fnc_spawnGroup;
+private _infGroup1 = [_squad1Position, _sideX, _infantrySquadArray] call A3A_fnc_spawnGroup;
 {
     [_x] call A3A_fnc_NATOinit;
 } forEach units _infGroup1;
@@ -122,17 +121,17 @@ if(_difficultX) then {
         [_positionX, _positionX]
     ] call BIS_fnc_findSafePos;
 
-    _infGroup2 = [_squad2Position, _sideX, _infantrySquadArray] call A3A_fnc_spawnGroup;
+    private _infGroup2 = [_squad2Position, _sideX, _infantrySquadArray] call A3A_fnc_spawnGroup;
     {
         [_x] call A3A_fnc_NATOinit;
     } forEach units _infGroup2;
     _groups pushBack _infGroup2;
 
-    _infGroup2Wp = _infGroup2 addWaypoint [_positionX, 1];
+    private _infGroup2Wp = _infGroup2 addWaypoint [_positionX, 1];
     _infGroup2Wp setWaypointType "MOVE";
     _infGroup2Wp setWaypointBehaviour "AWARE";
     _infGroup2Wp setWaypointSpeed "FULL";
-    Info_1("Additional Group: %1", _infGroup2);
+    Info_1("Additional Group: %1",_infGroup2);
 };
 
 //moving to airdrop location
@@ -140,18 +139,18 @@ private _escortWP = _escortVehicleGroup addWaypoint [_positionX, 0];
 _escortWP setWaypointType "MOVE";
 _escortWP setWaypointBehaviour "AWARE";
 _escortWP setWaypointSpeed "FULL";
-Info_2("Placed Group: %1 in Lite Vehicle and set waypoint %2", _typeGroup, _positionX);
+Info_2("Placed Group: %1 in Lite Vehicle and set waypoint %2",_typeGroup,_positionX);
 
-_infGroup1Wp = _infGroup1 addWaypoint [_positionX, 1];
+private _infGroup1Wp = _infGroup1 addWaypoint [_positionX, 1];
 _infGroup1Wp setWaypointType "MOVE";
 _infGroup1Wp setWaypointBehaviour "AWARE";
 _infGroup1Wp setWaypointSpeed "FULL";
-Info_1("Group: %1", _infGroup1);
+Info_1("Group: %1",_infGroup1);
 
 waitUntil {
     sleep 1;
     private _smokes = _positionX nearObjects ["SmokeShell", 200];
-    count _smokes > 0 || {dateToNumber date > _dateLimitNum}
+    _smokes isNotEqualTo [] || {dateToNumber date > _dateLimitNum}
 };
 
 Info("Players are inside, looking for smoke grenades.");
@@ -159,7 +158,7 @@ Info("Players are inside, looking for smoke grenades.");
 private _smokes = _positionX nearObjects ["SmokeShell", 200];
 private _planeVeh = objNull;
 
-if(count _smokes > 0) then {
+if(_smokes isNotEqualTo []) then {
     Info("Smoke detected, spawning airplane.");
 
     private _initialPlanePosition = [
@@ -176,8 +175,8 @@ if(count _smokes > 0) then {
     private _height = random [500, 1000, 1300];
     private _direction = [_initialPlanePosition, _positionX] call BIS_fnc_DirTo;
 
-    _planeType = selectRandom (FactionGet(reb, "vehiclesPlane"));
-    _planeData = [[_initialPlanePosition select 0, _initialPlanePosition select 1, _height], _direction, _planeType, teamPlayer] call A3A_fnc_spawnVehicle;
+    private _planeType = selectRandom (FactionGet(reb,"vehiclesPlane"));
+    private _planeData = [[_initialPlanePosition select 0, _initialPlanePosition select 1, _height], _direction, _planeType, teamPlayer] call A3A_fnc_spawnVehicle;
     _planeVeh = _planeData select 0;
     _planeVeh setPosATL [getPosATL _planeVeh select 0, getPosATL _planeVeh select 1, _height];
     _planeVeh disableAI "TARGET";
@@ -187,7 +186,7 @@ if(count _smokes > 0) then {
     private _minAltASL = ATLToASL [_positionX select 0, _positionX select 1, 0];
     _planeVeh flyInHeightASL [(_minAltASL select 2) +100, (_minAltASL select 2) +100, (_minAltASL select 2) +100];
 
-    _planeGroup = _planeData select 2;
+    private _planeGroup = _planeData select 2;
     _groups pushBack _planeGroup;
 
     driver _planeVeh setCaptive true;
@@ -195,12 +194,12 @@ if(count _smokes > 0) then {
     private _smokes = _positionX nearObjects ["SmokeShell", 200];
     private _dropPosition = _positionX;
 
-    if(count _smokes > 0) then {
+    if(_smokes isNotEqualTo []) then {
         private _smoke = _smokes select 0;
         _dropPosition = position _smoke;
     };
 
-    _wp1 = group _planeVeh addWaypoint [_dropPosition, 0];
+    private _wp1 = group _planeVeh addWaypoint [_dropPosition, 0];
     _wp1 setWaypointType "MOVE";
     _wp1 setWaypointSpeed "LIMITED";
     _wp1 setWaypointBehaviour "CARELESS";
@@ -215,6 +214,8 @@ waitUntil {
     (!(isNull _planeVeh) && {_planeVeh inArea [_positionX, 100, 100, 0, false]}) || (dateToNumber date > _dateLimitNum) || !(alive _planeVeh)
 };
 
+private _box1 = objNull;
+private _box2 = objNull;
 private _airDropHappened = false;
 
 if(alive _planeVeh) then {
@@ -229,7 +230,7 @@ if(alive _planeVeh) then {
 
     _planeVeh allowDamage false;
     sleep 1;
-    private _box1 = [_boxType,position _planeVeh] call SCRT_fnc_common_airdropCargo;
+    _box1 = [_boxType,position _planeVeh] call SCRT_fnc_common_airdropCargo;
     _box1 enableRopeAttach true;
     _box1 allowDamage false;
     [_box1] call A3A_Logistics_fnc_addLoadAction;
@@ -245,7 +246,7 @@ if(alive _planeVeh) then {
         _faction get "ammobox"
     ] select _difficultX;
 
-    private _box2 = [_box2Class,position _planeVeh] call SCRT_fnc_common_airdropCargo;
+    _box2 = [_box2Class,position _planeVeh] call SCRT_fnc_common_airdropCargo;
     _box2 enableRopeAttach true;
     _box2 allowDamage false;
     [_box2] call A3A_Logistics_fnc_addLoadAction;
@@ -265,7 +266,7 @@ if(alive _planeVeh) then {
     sleep 5;
     [driver _planeVeh,"sideChat",localize "STR_chats_airdrop_pilot_drop_cargo_end"] remoteExec ["A3A_fnc_commsMP",[teamPlayer,civilian]];
     private _finalPosition = [_positionX, 3000, random 360] call BIS_fnc_relPos;
-    _wp2 = group _planeVeh addWaypoint [_finalPosition, 1];
+    private _wp2 = group _planeVeh addWaypoint [_finalPosition, 1];
     _wp2 setWaypointSpeed "FULL";
     _wp2 setWaypointType "MOVE";
     _wp2 setWaypointStatements ["true","deleteVehicle this"];
@@ -319,7 +320,7 @@ switch(true) do {
     };
     case (dateToNumber date > _dateLimitNum): {
         Info("Fail, mission Expired.");
-        [2, "Fail, mission Expired.", _fileName, true] call A3A_fnc_log;
+        [2, "Fail, mission Expired.", "fn_LOG_Airdrop", true] call A3A_fnc_log;
         [_taskId, "LOG", "FAILED"] call A3A_fnc_taskSetState;
         [-25,theBoss] call A3A_fnc_addScorePlayer;
     }; 
@@ -338,9 +339,7 @@ sleep 30;
 
 [_taskId, "LOG", 1200] spawn A3A_fnc_taskDelete;
 
-{
-    deleteVehicle _x;
-} forEach _boxes;
+deleteVehicle _boxes;
 
 {
     [_x] spawn A3A_fnc_vehDespawner

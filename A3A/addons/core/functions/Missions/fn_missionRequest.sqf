@@ -1,19 +1,21 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 if(!isServer) exitWith { Error("Server-only function miscalled") };
 
-params ["_type", ["_requester", clientOwner], ["_silent", false]];
+params [
+    ["_type", "", [""]],
+    ["_requester", clientOwner, [0]],
+    ["_silent", false, [false]]
+];
 
 waitUntil {isNil "A3A_missionRequestInProgress"};
 A3A_missionRequestInProgress = true;
 
-if(isNil "_type") then {
-	private _types = ["CON","DES","LOG","SUPP","RES","CONVOY"];
-	_type = selectRandom (_types - A3A_activeTasks);
-	_silent = true;
+if (_type in ["", "RAN"]) then {
+    if (_type isEqualTo "") then { _silent = true }; // automatic mission request from resource check
+    _type = selectRandom (["CON","DES","LOG","SUPP","RES","CONVOY"] - A3A_activeTasks);
 };
-if (isNil "_type" or leader group petros != petros) exitWith { A3A_missionRequestInProgress = nil };
+if (isNil "_type" || {leader group petros != petros}) exitWith { A3A_missionRequestInProgress = nil };
 if (_type in A3A_activeTasks) exitWith {
 	if (!_silent) then {[petros, "globalChat", localize "STR_chats_mission_request_already_type"] remoteExec ["A3A_fnc_commsMP",_requester]};
 	A3A_missionRequestInProgress = nil;
@@ -38,7 +40,7 @@ switch (_type) do {
 		};
 		_nearbyFriendlyMarkers deleteAt (_nearbyFriendlyMarkers find "Synd_HQ");
 		{
-			private _pos = getmarkerPos _x;
+			private _pos = getMarkerPos _x;
 			if !(isOnRoad _pos) then {
 				if (_nearbyFriendlyMarkers findIf {getMarkerPos _x distance _pos < distanceSPWN} != -1) then {_possibleMarkers pushBack _x};
 			};
@@ -93,16 +95,16 @@ switch (_type) do {
 		
 		private _milAdmins = _possibleMarkers select {_x in milAdministrationsX };
 		if (_milAdmins isNotEqualTo []) exitWith {
-			_site = selectRandom _milAdmins;
+			private _site = selectRandom _milAdmins;
 			[[_site],"A3A_fnc_CON_MilAdmin"] remoteExec ["A3A_fnc_scheduler",2];
 		};
 
 		private _possibleFrontlineMarkers = ([airportsX + milbases + outposts + seaports + factories + resourcesX, petros, true] call A3A_fnc_findIfNearAndHostile) select {_x call A3A_fnc_isFrontlineNoFia};
 		if (_possibleFrontlineMarkers isNotEqualTo []) then {
-			_site = selectRandom _possibleFrontlineMarkers;
+			private _site = selectRandom _possibleFrontlineMarkers;
 			[[_site],"A3A_fnc_CON_Outpost_Compet"] remoteExec ["A3A_fnc_scheduler",2];
 		} else {
-			_site = selectRandom _possibleMarkers;
+			private _site = selectRandom _possibleMarkers;
 			[[_site],"A3A_fnc_CON_Outpost"] remoteExec ["A3A_fnc_scheduler",2];
 		};
 	};
@@ -119,7 +121,7 @@ switch (_type) do {
 		};
 		_nearbyFriendlyMarkers deleteAt (_nearbyFriendlyMarkers find "Synd_HQ");
 		{
-			private _pos = getmarkerPos _x;
+			private _pos = getMarkerPos _x;
 			if (_nearbyFriendlyMarkers findIf {getMarkerPos _x distance _pos < distanceSPWN} != -1) then {
 				_possibleMarkers pushBack _x
 			};
@@ -224,7 +226,7 @@ switch (_type) do {
 				[petros,"hint",format [localize "STR_chats_mission_request_no_SUPP_hint_text", str distanceMission], localize "STR_chats_mission_request_header"] remoteExec ["A3A_fnc_commsMP",_requester];
 			};
 		} else {
-            Debug_1("City weights: %1", _weightedMarkers);
+            Debug_1("City weights: %1",_weightedMarkers);
 			private _site = selectRandomWeighted _weightedMarkers;
 
 			if (([_site] call _checkRivalsTaskPossibility)) then {
@@ -251,7 +253,7 @@ switch (_type) do {
 			private _site = selectRandom _possibleMarkers;
 
 			private _shipwreckPosition = [0,0,0];
-			if (!(toLowerAnsi worldName in ["enoch", "vn_khe_sanh", "esseker", "sefrouramal", "takistan"]) && {random 100 < 20}) then {
+			if (([] call A3A_fnc_isSeaportMap) && {random 100 < 20}) then {
 				_shipwreckPosition = [
 					(getMarkerPos _site),
 					0,
@@ -331,11 +333,11 @@ switch (_type) do {
 	};
 
 	default {
-        Error_1("%1 is not an accepted task type.", _type);
+        Error_1("%1 is not an accepted task type.",_type);
 	};
 };
 
-if (count _possibleMarkers > 0) then {
+if (_possibleMarkers isNotEqualTo []) then {
 	if (!_silent) then {
 		[petros, "globalChat", localize "STR_chats_mission_request_success"] remoteExec ["A3A_fnc_commsMP",_requester]
 	};

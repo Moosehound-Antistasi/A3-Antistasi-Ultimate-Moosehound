@@ -23,7 +23,6 @@ Return array:
     <ARRAY> Array of cargo groups created
 */
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_side", "_base", "_target", "_resPool", "_vehCount", "_vehAttackCount", ["_tierMod", 0], ["_troopType", "Normal"], ["_tanksOnly", false]];
 private _targpos = if (_target isEqualType []) then { _target } else { markerPos _target };
@@ -53,18 +52,18 @@ private _isTransport = _vehAttackCount < _vehCount;            // normal case, f
 private _landPosBlacklist = [];
 
 for "_i" from 1 to _vehCount do {
-    private _vehType = ObjNull;
+    private _vehType = objNull;
 
     // Attempt to grab veh types
     _vehType = selectRandomWeighted ([_supportPool, _transportPool] select _isTransport);
     if (isNil "_vehType") then {
-        Error_1("Failed to grab land vehicle, attempting to grab a transport vehicle.", _base);
+        Error("Failed to grab land vehicle, attempting to grab a transport vehicle.");
         _vehType = selectRandomWeighted _transportPool;
     };
 
     private _vehData = [_vehType, _troopType, _resPool, _landPosBlacklist, _side, _base, _targPos] call A3A_fnc_createAttackVehicle;
     if !(_vehData isEqualType []) exitWith {
-        Error_1("Failed to spawn land vehicle at marker %1", _base);
+        Error_1("Failed to spawn land vehicle at marker %1",_base);
     };          // couldn't create for some reason, assume we're out of spawn places?
 
     _vehicles pushBack (_vehData#0);
@@ -81,6 +80,9 @@ for "_i" from 1 to _vehCount do {
 
     sleep 10;
 };
+
+// With TRE, one wheeled vehicle may carry a radio jammer
+[_vehicles] call A3A_fnc_addEWJammer;
 
 _vehicles spawn {
     sleep 60;

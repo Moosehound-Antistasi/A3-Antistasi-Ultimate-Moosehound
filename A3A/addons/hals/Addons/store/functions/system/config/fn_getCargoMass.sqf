@@ -35,8 +35,8 @@ private _totalMass = 0;
 	[getWeaponCargo _container, 	{configFile >> "CfgWeapons" >> _x >> "WeaponSlotsInfo"}]
 ];
 
-_containers = (everyContainer _container);
-if (count _containers > 0) then {
+private _containers = (everyContainer _container);
+if (_containers isNotEqualTo []) then {
 	{
 		_totalMass = _totalMass + (_x call HALs_store_fnc_getCargoMass);
 	} forEach (_containers apply {_x select 1})

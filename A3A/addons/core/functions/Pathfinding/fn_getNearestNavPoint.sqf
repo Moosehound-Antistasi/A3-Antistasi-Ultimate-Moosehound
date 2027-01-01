@@ -19,7 +19,6 @@ Example:
 */
 
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_pos"];
 if (_pos isEqualType "") exitWith { _this call A3A_fnc_getMarkerNavPoint };
@@ -38,7 +37,7 @@ if (_nearPoints isEqualTo []) then {
 private _nearIndex = -1;
 private _nearDist = 1e6;
 {
-    private _dist = _x distance2d _pos;
+    private _dist = _x distance2D _pos;
     if (_nearDist > _dist) then {
         _nearIndex = _x#2;
         _nearDist = _dist;

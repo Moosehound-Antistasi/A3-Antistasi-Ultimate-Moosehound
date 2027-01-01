@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_markerX"];
 
@@ -51,7 +50,7 @@ private _bodyguardClass = selectRandom [
 private _traitor = [_groupTraitor, _faction get "unitCommander", _posTraitor, [], 0, "NONE"] call A3A_fnc_RivalsCreateUnit;
 _traitor allowDamage false;
 _traitor setPos _posTraitor;
-[_unit, createHashMapFromArray [["face", selectRandom (A3A_faction_reb get "faces")], ["speaker", selectRandom (A3A_faction_reb get "voices")]]] call A3A_fnc_setIdentity;
+[_traitor, createHashMapFromArray [["face", selectRandom (A3A_faction_reb get "faces")], ["speaker", selectRandom (A3A_faction_reb get "voices")]]] call A3A_fnc_setIdentity;
 
 [_traitor, 100, (random 3)] call SCRT_fnc_common_addRandomMoneyMagazine;
 _traitor setVariable ["hasLaptop", true, true];
@@ -122,7 +121,7 @@ if (dateToNumber date < _dateLimitNum && alive _traitor) then {
 			_unit setCaptive true;
 			[_unit,""] call A3A_fnc_NATOinit;
 		};
-		[_groupX, "Patrol_Area", 25, 50, 100, false, [], false] call A3A_fnc_patrolLoop;
+		[_patrolGroup, "Patrol_Area", 25, 50, 100, false, [], false] call A3A_fnc_patrolLoop;
 
 		_groups pushBack _patrolGroup;
 		_patrolGroups pushBack _patrolGroup;
@@ -184,7 +183,7 @@ waitUntil {
 
     sleep (random [120, 240, 360]);
 
-    private _chance = if (_isDifficult) then {20} else {10};
+    private _chance = [10, 20] select (_isDifficult);
     if ((random 100) > _chance) exitWith {}; 
 
     private _event = selectRandom [200, 300];
@@ -225,8 +224,8 @@ if (!alive _traitor) then {
 	[_taskId, "AS", "FAILED", true] call A3A_fnc_taskSetState;
 	if (_isDifficult) then {[-20,theBoss] call A3A_fnc_addScorePlayer} else {[-10,theBoss] call A3A_fnc_addScorePlayer};
 	if (dateToNumber date > _dateLimitNum) then {
-		_hrT = server getVariable "hr";
-		_resourcesFIAT = server getVariable "resourcesFIA";
+		private _hrT = server getVariable "hr";
+		private _resourcesFIAT = server getVariable "resourcesFIA";
 		[-1*(round(_hrT/3)),-1*(round(_resourcesFIAT/3))] remoteExec ["A3A_fnc_resourcesFIA",2];
 		[-10*_factor, 90] remoteExec ["SCRT_fnc_rivals_reduceActivity",2];
 		{ A3A_curHQInfoInv = A3A_curHQInfoInv + 0.25 + random 0.5 } remoteExecCall ["call", 2];

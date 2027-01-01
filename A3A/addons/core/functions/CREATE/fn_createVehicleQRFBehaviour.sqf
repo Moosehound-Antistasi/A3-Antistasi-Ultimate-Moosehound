@@ -17,7 +17,6 @@
 */
 
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params ["_vehicle", "_crewGroup", "_cargoGroup", "_posDestination", "_markerOrigin", "_landPosBlacklist", ["_isAirdrop", false], "_resPool"];
 
 _vehicle setVehicleRadar 0;
@@ -32,15 +31,15 @@ private _minClearance = 10 max (sizeOf _vehType);
 private _vtol = (getNumber (configOf _vehicle >> "vtol") > 0 && _vehType in FactionGet(all,"vehiclesTransportAir"));
 if (_vtol) then { _vehicle setVehicleRadar 1 };
 
-if (_vehicle isKindOf "Air" || _vehType in FactionGet(all, "vehiclesDropPod")) then
+if (_vehicle isKindOf "Air" || _vehType in FactionGet(all,"vehiclesDropPod")) then
 {
-    if (_vehType in FactionGet(all,"vehiclesHelisTransport") + FactionGet(all,"vehiclesHelisLight") + FactionGet(all, "vehiclesDropPod") || _vtol) exitWith
+    if (_vehType in FactionGet(all,"vehiclesHelisTransport") + FactionGet(all,"vehiclesHelisLight") + FactionGet(all,"vehiclesDropPod") || _vtol) exitWith
     {
         // Transport helicopter or VTOL
         if (_vtol && _isAirdrop) then {
             [_vehicle, _cargoGroup, _posDestination, _markerOrigin, _resPool] spawn SCRT_fnc_common_paradropVehicle;
         } else {
-            _landPos = [_posDestination, [200, 300] select (_vtol), [400, 600] select (_vtol), _minObjectDistance, 0, 0.12, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
+            private _landPos = [_posDestination, [200, 300] select (_vtol), [400, 600] select (_vtol), _minObjectDistance, 0, 0.12, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
             private _posOrigin = getMarkerPos _markerOrigin;
             _posOrigin set [2, 50];
 
@@ -48,11 +47,11 @@ if (_vehicle isKindOf "Air" || _vehType in FactionGet(all, "vehiclesDropPod")) t
                 if(_x distance2D _landPos < _minClearance) exitWith { _landPos = [0, 0, 0] };
             } forEach _landPosBlacklist;
 
-            if (_vehType in FactionGet(all, "vehiclesDropPod")) exitWith {
+            if (_vehType in FactionGet(all,"vehiclesDropPod")) exitWith {
                 [_vehicle, _cargoGroup, _posDestination, _posOrigin] spawn A3A_fnc_OrbitalLanding;
             };
 
-            if !(_landPos isEqualTo [0,0,0]) then {
+            if (_landPos isNotEqualTo [0,0,0]) then {
                 _landPos set [2, 0];
                 _landPosBlacklist pushBack _landPos;
 
@@ -85,7 +84,7 @@ if (_vehicle isKindOf "Air" || _vehType in FactionGet(all, "vehiclesDropPod")) t
     };
     if (_vehType in FactionGet(all,"vehiclesHelisAttack") + FactionGet(all,"vehiclesHelisLightAttack")) exitWith 
     {   //Attack helicopter
-        _landPosAttackheli = [_posDestination, 400, 800, _minObjectDistance, 0, 0.12, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
+        private _landPosAttackheli = [_posDestination, 400, 800, _minObjectDistance, 0, 0.12, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
         private _posOrigin = getMarkerPos _markerOrigin;
         _posOrigin set [2, 50];
 
@@ -94,7 +93,7 @@ if (_vehicle isKindOf "Air" || _vehType in FactionGet(all, "vehiclesDropPod")) t
         } forEach _landPosBlacklist;
 
         if (count units _cargoGroup > 3) then {
-            if !(_landPosAttackheli isEqualTo [0,0,0]) then
+            if (_landPosAttackheli isNotEqualTo [0,0,0]) then
             {
                 _landPosAttackheli set [2, 0];
                 _landPosBlacklist pushBack _landPosAttackheli;
@@ -120,7 +119,7 @@ if (_vehicle isKindOf "Air" || _vehType in FactionGet(all, "vehiclesDropPod")) t
         [_vehicle, _cargoGroup, _posDestination, _markerOrigin, false] spawn A3A_fnc_paradrop;
     };
 
-    Error_1("Obsolete/unidentified vehicle type %1", _vehType);
+    Error_1("Obsolete/unidentified vehicle type %1",_vehType);
     //Attack plane or drone - should be unused now?
     private _vehWP0 = _crewGroup addWaypoint [_posDestination, 0];
     _vehWP0 setWaypointBehaviour "COMBAT";
@@ -226,7 +225,7 @@ else            // ground vehicle
         private _vehWP0 = [_crewGroup, count waypoints _crewGroup - 1];
         _vehWP0 setWaypointType "TR UNLOAD";
         _vehWP0 setWaypointBehaviour "AWARE";
-        _vehWP0 setWaypointStatements ["true", "if !(local this) exitWith {}; [vehicle this] call A3A_fnc_smokeCoverAuto"];
+        // _vehWP0 setWaypointStatements ["true", "if !(local this) exitWith {}; [vehicle this] call A3A_fnc_smokeCoverAuto"];
         private _vehWP1 = _crewGroup addWaypoint [_posDestination, 0];
         _vehWP1 setWaypointType "SAD";
         _vehWP1 setWaypointBehaviour "COMBAT";

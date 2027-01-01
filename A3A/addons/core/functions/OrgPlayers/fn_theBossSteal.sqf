@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 #define MONEY_AMOUNT 500
 
 private _resourcesFIA = server getVariable "resourcesFIA";
@@ -14,7 +13,7 @@ if (_resourcesFIA < MONEY_AMOUNT) exitWith {
 
 private _ratingLoss = round (MONEY_AMOUNT / 100);
 
-server setvariable ["resourcesFIA", _resourcesFIA - MONEY_AMOUNT, true];
+server setVariable ["resourcesFIA", _resourcesFIA - MONEY_AMOUNT, true];
 [-_ratingLoss,theBoss] call A3A_fnc_addScorePlayer;
 [MONEY_AMOUNT] call A3A_fnc_resourcesPlayer;
 

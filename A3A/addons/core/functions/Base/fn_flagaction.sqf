@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 if (!hasInterface) exitWith {};
 
@@ -171,7 +170,7 @@ switch _typeX do
         _flag addAction [format [
             "<img image='\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_unbind_ca.paa' size='1.6' shadow=2 /> <t>%1</t>", 
             localize "STR_antistasi_actions_free_prisoner"
-        ], A3A_fnc_liberaterefugee,nil,6,true,true,"","(isPlayer _this) && (_this == _this getVariable ['owner',objNull]) && alive _target",4];
+        ], A3A_fnc_liberateRefugee,nil,6,true,true,"","(isPlayer _this) && (_this == _this getVariable ['owner',objNull]) && alive _target",4];
     };
     case "deserter":
     {
@@ -194,6 +193,13 @@ switch _typeX do
             localize "STR_antistasi_actions_free_prisoner"
         ], A3A_fnc_liberateFlee,nil,6,true,true,"","(isPlayer _this) && (_this == _this getVariable ['owner',objNull]) && alive _target",4];
     };
+    case "townVIP":
+    {
+        _flag addAction [format [
+            "<img image='\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_unbind_ca.paa' size='1.6' shadow=2 /> <t>%1</t>", 
+            localize "STR_antistasi_actions_protect_vip"
+        ], A3A_fnc_liberateVIP,nil,6,true,true,"","(isPlayer _this) && (_this == _this getVariable ['owner',objNull]) && alive _target",4];
+    };
     case "captureX":
     {
         // Uses the optional param to determine whether the call of captureX is a release or a recruit
@@ -208,7 +214,7 @@ switch _typeX do
     case "captureRivals":
     {
         _flag addAction [format ["<img image='a3\ui_f\data\igui\cfg\holdactions\holdaction_secure_ca.paa' size='1.6' shadow=2 /> <t>%1</t>", localize "STR_imprison_action"], { _this spawn SCRT_fnc_rivals_imprison; },false,6,true,true,"","(isPlayer _this) and (_this == _this getVariable ['owner',objNull])",4];
-        _flag addAction [format ["<img image='a3\missions_f_oldman\data\img\holdactions\holdaction_talk_ca.paa' size='1.6' shadow=2 /> <t>%1</t>", localize "STR_interrogate_action"], A3A_fnc_interrogateRivals, nil, 0, false, true, "", "(isPlayer _this) and (_this == _this getVariable ['owner',objNull]) and (_target getVariable ['canBeInterrogated', false])",4];
+        _flag addAction [format ["<img image='a3\missions_f_oldman\data\img\holdactions\holdaction_talk_ca.paa' size='1.6' shadow=2 /> <t>%1</t>", localize "STR_interrogate_action"], A3A_fnc_interrogate, nil, 0, false, true, "", "(isPlayer _this) and (_this == _this getVariable ['owner',objNull]) and (_target getVariable ['canBeInterrogated', false])",4];
         _flag addAction [format ["<img image='a3\ui_f_oldman\data\igui\cfg\holdactions\map_ca.paa' size='1.6' shadow=2 /> <t>%1</t>", localize "STR_reveal_action"],SCRT_fnc_common_reveal,false,6,true,true,"","(isPlayer _this) and (_this == _this getVariable ['owner',objNull])",4];
     };
     case "seaport":
@@ -293,20 +299,26 @@ switch _typeX do
     {
         _flag addAction [localize "STR_antistasi_actions_move_static_weapon_emplacement", SCRT_fnc_common_moveOutpostStatic, nil, 4, true, false, "", "isPlayer _this", 4];
     };
+
+    #define VEHICLE_STATIC_COND(aiFlagVar1) \
+        QUOTE((isPlayer _this) && {isNull objectParent _this} && {_this call A3A_fnc_isMember} && {[ARR_2(_target,aiFlagVar1)] call A3A_fnc_canAIMountVehicle})
+    #define MOVE_ASSET_COND \
+        QUOTE((isPlayer _this) && {isNull objectParent _this} && {_this call A3A_fnc_isMember} &&\
+        {_target getVariable[ARR_2(QQUOTE(ownerSide),teamPlayer)] == teamPlayer} && {locked _target < 2} && {isNull attachedTo _target} &&\
+        {crew _target isEqualTo []} && {!(call A3A_fnc_isCarrying)})
     case "static":
     {
-        private _cond = "(isPlayer _this) && {isNull objectParent _this} && {_target getVariable ['ownerSide', teamPlayer] == teamPlayer} && {locked _target < 2} && {isNull attachedTo _target} && {_this call A3A_fnc_isMember} && ";
-        _flag addAction [localize "STR_antistasi_actions_move_static_allow_ai", A3A_fnc_unlockStatic, nil, 1, false, true, "", _cond+"{!isNil {_target getVariable 'lockedForAI'}}", 4];
-        _flag addAction [localize "STR_antistasi_actions_move_static_prevent_ai", A3A_fnc_lockStatic, nil, 1, false, true, "", _cond+"{isNil {_target getVariable 'lockedForAI'}}", 4];
-    //    _flag addAction [localize "STR_antistasi_actions_move_static_kick_ai", A3A_fnc_lockStatic, nil, 1, true, false, "", _cond+"isNil {_target getVariable 'lockedForAI'} and !(isNull gunner _target) and !(isPlayer gunner _target)}", 4];
-        _flag addAction [localize "STR_antistasi_actions_move_this_asset", A3A_fnc_carryItem, nil, 1.5, false, true, "",  _cond+"{crew _target isEqualTo []} && {!(call A3A_fnc_isCarrying)}", 4];
+        _flag addAction [localize "STR_antistasi_actions_move_static_allow_ai", A3A_fnc_unlockStatic, nil, 1, false, true, "", VEHICLE_STATIC_COND(true), 4];
+        _flag addAction [localize "STR_antistasi_actions_move_static_prevent_ai", A3A_fnc_lockStatic, nil, 1, false, true, "", VEHICLE_STATIC_COND(false), 4];
+        _flag addAction [localize "STR_antistasi_actions_move_this_asset", A3A_fnc_carryItem, nil, 1.5, false, true, "", MOVE_ASSET_COND, 4];
     };
     case "vehiclestatic":
     {
-        private _cond = "(_target getVariable ['ownerSide', teamPlayer] == teamPlayer) && {locked _target < 2} && {isNull attachedTo _target} && {_this call A3A_fnc_isMember} && ";
-        _flag addAction [localize "STR_antistasi_actions_move_vehicle_allow_ai", A3A_fnc_unlockStatic, nil, 1, false, true, "", _cond+"{!isNil {_target getVariable 'lockedForAI'}}", 4];
-        _flag addAction [localize "STR_antistasi_actions_move_vehicle_prevent_ai", A3A_fnc_lockStatic, nil, 1, false, true, "", _cond+"{isNil {_target getVariable 'lockedForAI'}}", 4];
+        _flag addAction [localize "STR_antistasi_actions_move_vehicle_allow_ai", A3A_fnc_unlockStatic, nil, 1, false, true, "", VEHICLE_STATIC_COND(true), 4];
+        _flag addAction [localize "STR_antistasi_actions_move_vehicle_prevent_ai", A3A_fnc_lockStatic, nil, 1, false, true, "", VEHICLE_STATIC_COND(false), 4];
     };
+    #undef VEHICLE_STATIC_COND
+
     case "rivals_quest":
     {
         _flag addAction [
@@ -321,6 +333,78 @@ switch _typeX do
             4
         ];
     };
+    case QEGVAR(bazaar,openShop):
+    {
+        _flag addAction [
+            format ["<t color='#f1c27d'>%1</t>", "Browse the Bazaar"], // TODO: localize
+            { [(_this select 0) getVariable ["ABZ_vendorId", -1]] call ABZ_fnc_openShop },
+            nil,
+            0,
+            true,
+            false,
+            "",
+            "([_this] call ABZ_fnc_nearVendor) >= 0",
+            4
+        ];
+    };
+    case QEGVAR(bazaar,runDest):
+    {
+        _flag addAction [
+            format ["<t color='#ffb060'>%1</t>", "Hand Over the Smuggled Crate"], // TODO: localize
+            { ["ABZ_runDeliver", [_this select 1]] call CBA_fnc_serverEvent },
+            nil,
+            0,
+            true,
+            false,
+            "",
+            "(ABZ_runsPub findIf {(_x select 0) isEqualTo (getPlayerUID _this) && {(_x select 2) isEqualTo (_target getVariable ['ABZ_vendorId', -1])}}) isNotEqualTo -1",
+            4
+        ];
+    };
+    case QEGVAR(bazaar,inspectCrate):
+    {
+        _flag addAction [
+            format ["<t color='#f1c27d'>%1</t>", "Inspect Bazaar Crate"], // TODO: localize
+            { [_this select 0] call ABZ_fnc_crateInfo },
+            nil,
+            0,
+            true,
+            false,
+            "",
+            "((_target getVariable ['ABZ_crate', []]) isNotEqualTo []) || {(_target getVariable ['ABZ_runId', -1]) >= 0}",
+            5
+        ];
+    };
+    case QEGVAR(bazaar,unpackCrate):
+    {
+        _flag addAction [
+            format ["<t color='#f1c27d'>%1</t>", "Unpack Crate Into Arsenal"], // TODO: localize
+            { ["ABZ_unpack", [_this select 0, _this select 1]] call CBA_fnc_serverEvent },
+            nil,
+            0,
+            true,
+            false,
+            "",
+            "((_target getVariable ['ABZ_crate', []]) isNotEqualTo []) && {[_target] call ABZ_fnc_atHQ}",
+            6
+        ];
+    };
+    case QEGVAR(bazaar,unpackEveryCrate):
+    {
+        _flag addAction [
+            format ["<t color='#a0ffa0'>%1</t>", "Unpack Every Bazaar Crate Here"], // TODO: localize
+            { ["ABZ_unpackAll", [_this select 1]] call CBA_fnc_serverEvent },
+            nil,
+            0,
+            true,
+            false,
+            "",
+            "ABZ_unpackHere > 0",
+            4
+        ];
+    };
 };
+
+[CBA_EVENT_CLIENT_OBJECT_ACTION_ADDED, [_flag, _typeX]] call FUNCMAIN(triggerLocalEvent);
 
 _actionX

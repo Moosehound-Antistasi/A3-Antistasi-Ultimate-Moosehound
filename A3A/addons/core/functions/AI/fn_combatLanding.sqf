@@ -12,7 +12,7 @@ Parameters:
     <POSATL> Landing position for heli
 */
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
+#pragma hemtt ignore_variables ["_thisScript"]
 params ["_helicopter", "_crewGroup", "_cargoGroup", "_posDestination", "_originPos", "_landPos"];
 
 private _vehType = typeOf _helicopter;
@@ -23,13 +23,13 @@ if (_vehType in vehFastRope) then {
         // * Force convert the combatLanding behavior to fastrope behavior if terrain objects (trees, buildings, etc) in the landing position are taller than 3m
         // * visiblePosition isn't perfect (especially with large boulder / cliff objects), but the best option without a ton of bounding box / vertex math
         if ((visiblePosition _x) select 2 > 3) exitWith { _forceFastrope = true };
-    } forEach (nearestTerrainObjects [_landPos, [], (sizeof _vehType)]);
+    } forEach (nearestTerrainObjects [_landPos, [], (sizeOf _vehType)]);
 };
 if (_forceFastrope) exitWith {
-    private _functionName = ["A3A_fnc_fastrope", "A3A_fnc_fastropeVTOL"] select (_vehType in FactionGet(all, "vehiclesPlanesTransport"));
+    private _functionName = ["A3A_fnc_fastrope", "A3A_fnc_fastropeVTOL"] select (_vehType in FactionGet(all,"vehiclesPlanesTransport"));
     private _function = missionNamespace getVariable [_functionName, {}];
     
-    Warning_1("A3A_fnc_combatLanding called, but position has tall terrain objects - spawning %1 instead.", _functionName);
+    Warning_1("A3A_fnc_combatLanding called, but position has tall terrain objects - spawning %1 instead.",_functionName);
     [_helicopter, _cargoGroup, _posDestination, _originPos, _crewGroup, _landPos] spawn _function;
 };
 
@@ -117,7 +117,7 @@ while {_interval < 0.9999} do
     if(_angleDiff < -_angleStep) then {_angleDiff = -_angleStep;};
 
     //Calculating the height and back value needed
-    _backFactor = -tan (_angleDiff);
+    private _backFactor = -tan (_angleDiff);
     _vectorUp = _vectorUp vectorAdd (_vectorDir vectorMultiply _backFactor);
 
     _heightDiff = (sin (_angleIs + _angleDiff)) - (_vectorDir select 2);
@@ -147,11 +147,10 @@ while {_interval < 0.9999} do
     _velocityVector = (vectorNormalized _velocityVector) vectorMultiply (_initialSpeed * (1 - _interval));
 
     if(!canMove _helicopter || !alive _driver) exitWith {};
-    _dam = damage _helicopter;
-    if ((getPos _helicopter select 2) < 0.25 ) exitwith{_helicopter setdamage 0; sleep 1; _helicopter setdamage _dam;};
+    private _dam = damage _helicopter;
+    if ((getPos _helicopter select 2) < 0.25 ) exitWith{_helicopter setDamage 0; sleep 1; _helicopter setDamage _dam;};
 };
 sleep 0.1;
-[_helicopter] call A3A_fnc_smokeCoverAuto;          // Already done by GetOut handler in AIVehInit?
 
 _helicopter engineOn true; ///keep the engine running
 [_helicopter, "open"] spawn A3A_fnc_HeliDoors;
@@ -174,7 +173,7 @@ waitUntil {sleep 1; (!alive _helicopter) || {!canMove _helicopter || {!alive _dr
 
 deleteVehicle _landPad;
 
-if (count (units _cargoGroup select {alive _x}) > 0) then {
+if ((units _cargoGroup select {alive _x}) isNotEqualTo []) then {
     private _cargoWP1 = _cargoGroup addWaypoint [_posDestination, 10];
     _cargoWP1 setWaypointType "MOVE";
     _cargoWP1 setWaypointBehaviour "AWARE";
@@ -215,7 +214,7 @@ if ([_helicopter, _crewGroup, _posDestination] call A3A_fnc_checkAndSpawnAttack)
 // Heli RTB
 private _vehWP1 = _crewGroup addWaypoint [_originPos, 0];
 _vehWP1 setWaypointType "MOVE";
-_vehWP1 setWaypointStatements ["true", "if (local this and alive this) then { deleteVehicle (vehicle this); {deleteVehicle _x} forEach thisList }"];
+_vehWP1 setWaypointStatements ["true", "if (local this and alive this) then { deleteVehicle vehicle this; deleteVehicle thisList }"];
 
 _vehWP1 setWaypointBehaviour "CARELESS";
 

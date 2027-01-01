@@ -1,5 +1,5 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
+
 Info("initPetros started");
 scriptName "fn_initPetros";
 
@@ -7,19 +7,64 @@ petros setSkill 1;
 petros setVariable ["respawning",false];
 petros allowDamage false;
 
-if (face petros != "GreekHead_A3_01") then {
-    [petros, createHashMapFromArray [["face", "GreekHead_A3_01"], ["speaker", "Male01GRE"], ["pitch", 1.1], ["firstName", "Petros"], ["lastName", ":)"]]] call A3A_fnc_setIdentity;
+// Apparel
+// Vest
+private _vest = A3A_faction_reb getOrDefault ["petrosVest", ""];
+if (_vest isEqualTo "") then {
+    _vest = selectRandomWeighted (A3A_rebelGear get "ArmoredVests");
+    
+    if (_vest isEqualTo "") then {
+        _vest = selectRandomWeighted (A3A_rebelGear get "CivilianVests");
+    };
+};
+if (_vest isNotEqualTo "") then { petros addVest _vest };
+
+// Headgear
+removeHeadgear petros;
+private _headgear = A3A_faction_reb getOrDefault ["petrosHeadgear", ""];
+if (_headgear isNotEqualTo "") then {
+    petros addHeadgear _headgear;
 };
 
-removeHeadgear petros;
+// Goggles
 removeGoggles petros;
-private _vest = selectRandomWeighted (A3A_rebelGear get "ArmoredVests");
-if (_vest == "") then { _vest = selectRandomWeighted (A3A_rebelGear get "CivilianVests") };
-petros addVest _vest;
-[petros, "Rifles"] call A3A_fnc_randomWeapon;
-[petros, "Handguns", 10] call A3A_fnc_randomWeapon;
+private _goggles = A3A_faction_reb getOrDefault ["petrosGoggles", ""];
+if (_goggles isNotEqualTo "") then {
+    petros addGoggles _goggles;
+};
+
+// Uniform
+private _uniform = A3A_faction_reb getOrDefault ["petrosUniform", ""];
+if (_uniform isNotEqualTo "") then {
+    private _uniformItems = uniformItems petros;
+    petros forceAddUniform _uniform;
+
+    {
+        petros addItemToUniform _x;
+    } forEach _uniformItems;
+};
+
+// Weapons
+// Primary
+private _primary = A3A_faction_reb getOrDefault ["petrosPrimary", []];
+if (_primary isEqualTo []) then {
+    [petros, "Rifles"] call A3A_fnc_randomWeapon;
+} else {
+    _primary params ["_primaryClassName", "_magCount"];
+    [petros, _primaryClassName, _magCount] call BIS_fnc_addWeapon;
+};
+
+// Hand Gun
+private _handgun = A3A_faction_reb getOrDefault ["petrosHandgun", []];
+if (_handgun isEqualTo []) then {
+    [petros, "Handguns", 10] call A3A_fnc_randomWeapon;
+} else {
+    _handgun params ["_handgunClassName", "_magCount"];
+    [petros, _handgunClassName, _magCount] call BIS_fnc_addWeapon;
+};
 
 petros selectWeapon (primaryWeapon petros);
+//
 
 if (petros == leader group petros) then {
 	group petros setGroupIdGlobal ["Petros","GroupColor4"];
@@ -37,12 +82,7 @@ petros addEventHandler
 [
     "HandleDamage",
     {
-    _part = _this select 1;
-    _damage = _this select 2;
-    _injurer = _this select 3;
-
-    _victim = _this select 0;
-    _instigator = _this select 6;
+    params ["_victim", "_part", "_damage", "_injurer", "", "", "_instigator"];
     if (isPlayer _injurer) then
     {
         _damage = (_this select 0) getHitPointDamage (_this select 7);
@@ -60,7 +100,7 @@ petros addEventHandler
                 }
                 else
                 {
-                    _overall = (petros getVariable ["overallDamage",0]) + (_damage - 1);
+                    private _overall = (petros getVariable ["overallDamage",0]) + (_damage - 1);
                     if (_overall > 1) then
                     {
                         petros removeAllEventHandlers "HandleDamage";
@@ -77,17 +117,18 @@ petros addEventHandler
     }
 ];
 
-petros addMPEventHandler ["mpkilled",
+petros addMPEventHandler ["MPKilled",
 {
     removeAllActions petros;
     if (!isServer) exitWith {};
 
-    _killer = _this select 1;
+    params["","_killer"];
+
     if ((side _killer == Invaders) or (side _killer == Occupants) and !(isPlayer _killer) and !(isNull _killer)) then
     {
         garrison setVariable ["Synd_HQ", [], true];
-        _hr = server getVariable "hr";
-        _res = server getVariable "resourcesFIA";
+        private _hr = server getVariable ["hr", 0];
+        private _res = server getVariable ["resourcesFIA", 0];
         [-1*(round(_hr*0.9)), -1*(round(_res*0.9))] spawn A3A_fnc_resourcesFIA;
         [] spawn A3A_fnc_petrosDeathMonitor;
     }
@@ -100,4 +141,9 @@ petros addMPEventHandler ["mpkilled",
 [] spawn {sleep 120; petros allowDamage true;};
 [petros] call A3A_fnc_unitAmbient; // adds ambient sounds and animations to petros
 
+private _marker = "respawn_guerrila";
+_marker setMarkerType "A3AU_RebelHQ_mrk";
+
 Info("initPetros completed");
+
+[CBA_EVENT_SERVER_INIT_PETROS, [petros]] call FUNCMAIN(triggerServerEvent);

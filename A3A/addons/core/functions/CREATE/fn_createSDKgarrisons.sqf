@@ -1,6 +1,5 @@
 if (!isServer and hasInterface) exitWith{};
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_markerX"];
 
@@ -17,12 +16,12 @@ private _civNonHuman = Faction(civilian) getOrDefault ["attributeCivNonHuman", f
 if (_markerX != "Synd_HQ" && {!(_markerX in milAdministrationsX)}) then {  ///maaaaaaybe we should save vehicles near ANY friendly marker?
 	if (!(_markerX in citiesX)) then {
 		private _veh = nil;
-		_spawnParameter = [_markerX, "flag"] call A3A_fnc_findSpawnPosition;
+		private _spawnParameter = [_markerX, "flag"] call A3A_fnc_findSpawnPosition;
 		if (_spawnParameter isEqualType []) then {
 			_veh = createVehicle [FactionGet(reb,"flag"), (_spawnParameter select 0), [], 0, "NONE"];
 			_veh setDir (_spawnParameter select 1); // this probably doesn't matter, but eh why not?
 		} else {
-			Warning_1("Could not find flag placement marker for garrison %1; falling back to marker center.", _markerX);
+			Warning_1("Could not find flag placement marker for garrison %1; falling back to marker center.",_markerX);
 			_veh = createVehicle [FactionGet(reb,"flag"), _positionX, [],0, "NONE"];
 		};
 		_veh setFlagTexture FactionGet(reb,"flagTexture");
@@ -101,7 +100,7 @@ if (_typeCrew in _garrison) then {
 
     // Process each position
     {
-        if (count _garrison == 0) exitWith {};
+        if (_garrison isEqualTo []) exitWith {};
         _x params ["_role", "_turretPath"];
         
         // Find rifleman in garrison
@@ -170,7 +169,7 @@ for "_i" from 0 to (count _groups) - 1 do {
 	_groupX = _groups select _i;
 	if (_i == 0) then {
 		private _garrisonGroup = [_groupX, getMarkerPos _markerX, _size] call A3A_fnc_patrolGroupGarrison;
-		if (count _garrisonGroup > 0) then {
+		if (_garrisonGroup isNotEqualTo []) then {
 			_groups append _garrisonGroup;
 		};
 	} else {
@@ -178,16 +177,19 @@ for "_i" from 0 to (count _groups) - 1 do {
 	};
 };
 
-["locationSpawned", [_markerX, "RebelOutpost", true]] call EFUNC(Events,triggerEvent);
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "RebelOutpost", true]] call FUNCMAIN(triggerLocalEvent);
 
 waitUntil {sleep 1; (spawner getVariable _markerX == 2)};
 
 { if (alive _x) then { deleteVehicle _x }; } forEach _soldiers;
-{ deleteVehicle _x } forEach _civs;
+deleteVehicle _civs;
 { deleteGroup _x } forEach _groups;
 
 deleteGroup _groupStatics;
 deleteGroup _groupMortars;
 
 {if (!(_x in staticsToSave)) then {deleteVehicle _x}} forEach _vehiclesX;
-["locationSpawned", [_markerX, "RebelOutpost", false]] call EFUNC(Events,triggerEvent);
+
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "RebelOutpost", false]] call FUNCMAIN(triggerLocalEvent);
+
+nil;

@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 /* ----------------------------------------------------------------------------
 Function: A3A_fnc_isWithinMarkerArea
 
@@ -36,9 +35,9 @@ if !assert(params[
     ["_position", nil, [objNull, []]],
     ["_markerName", nil, [""]]
 ]) exitWith { false };
-if (_position isEqualType objNull && { !assert(!isNull _position) }) exitWith { false };
+if (_position isEqualType objNull && { isNull _position }) exitWith { false };
 
-if (markerType _markerName isEqualTo "") exitWith {
+if !(MARKER_EXISTS(_markerName)) exitWith {
     Warning_1("No such marker: %1",str _markerName);
     false;
 };

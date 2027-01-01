@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 if (!isServer and hasInterface) exitWith{};
 
 params ["_markerX"];
@@ -19,9 +18,9 @@ private _faction = Faction(_sideX);
 if ((markersX - controlsX - milAdministrationsX) findIf {(getMarkerPos _x inArea _markerX) and (sidesX getVariable [_x,sideUnknown] != _sideX)} != -1) exitWith {};
 _num = round (_num / 100);
 
-ServerInfo_1("Spawning City Patrol in %1", _markerX);
+ServerInfo_1("Spawning City Patrol in %1",_markerX);
 
-private _dataX = server getVariable _markerX;
+private _dataX = A3A_townData get _markerX;
 private _prestigeOPFOR = _dataX select 2;
 private _prestigeBLUFOR = _dataX select 3;
 
@@ -48,12 +47,22 @@ private _roadPositions = (_positionX nearRoads round(_patrolSize / 2));
 
 private _civNonHuman = Faction(civilian) getOrDefault ["attributeCivNonHuman", false];
 
-if (_civNonHuman && {(selectRandom [1,2,3]) isEqualTo 2}) exitWith {
-	["locationSpawned", [_markerX, "City", true]] call EFUNC(Events,triggerEvent);
+private _fnc_exit = {
+	[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "City", true]] call FUNCMAIN(triggerLocalEvent);
 
 	waitUntil {sleep 1;(spawner getVariable _markerX == 2)};
 
-	["locationSpawned", [_markerX, "City", false]] call EFUNC(Events,triggerEvent);
+	[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "City", false]] call FUNCMAIN(triggerLocalEvent);
+};
+
+if (_markerX in townSkirmishes) exitWith {
+	Info("Aborting city patrol spawn; is in town skirmish");
+
+	call _fnc_exit;
+};
+
+if (_civNonHuman && {(selectRandom [1,2,3]) isEqualTo 2}) exitWith {
+	call _fnc_exit;
 };
 
 while {(spawner getVariable _markerX != 2) and (_countX < _num)} do {
@@ -74,8 +83,6 @@ while {(spawner getVariable _markerX != 2) and (_countX < _num)} do {
 		_soldiers pushBack _x;
 	} forEach units _groupX;
 
-	sleep 1;
-
 	// Only spawn dog units with Occupant forces.
 	if (_isAAF) then {
 		if (random 10 < 2.5) then {
@@ -89,12 +96,12 @@ while {(spawner getVariable _markerX != 2) and (_countX < _num)} do {
 	_countX = _countX + 1;
 };
 
-["locationSpawned", [_markerX, "City", true]] call EFUNC(Events,triggerEvent);
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "City", true]] call FUNCMAIN(triggerLocalEvent);
 
 waitUntil {sleep 1;(spawner getVariable _markerX == 2)};
 
 {if (alive _x) then {deleteVehicle _x}} forEach _soldiers;
-{deleteVehicle _x} forEach _dogs;
+deleteVehicle _dogs;
 { deleteGroup _x } forEach _groups;
 
-["locationSpawned", [_markerX, "City", false]] call EFUNC(Events,triggerEvent);
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "City", false]] call FUNCMAIN(triggerLocalEvent);

@@ -24,7 +24,6 @@ Example:
 */
 
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 params
 [
@@ -42,12 +41,12 @@ private _groupPilot = group driver _plane;
     _x disableAI "TARGET";
     _x disableAI "AUTOTARGET";
     _x setBehaviour "CARELESS";
-} foreach (units _groupPilot);
+} forEach (units _groupPilot);
 
 {
     _x setVariable ["jumpSave_Backpack", backpack _x];
     _x setVariable ["jumpSave_BackpackItems", backpackItems _x];
-    removebackpack _x;
+    removeBackpack _x;
 } forEach (units _groupJumper);
 
 private _targetPosition = if(_target isEqualType "") then {getMarkerPos _target} else {_target};
@@ -58,7 +57,7 @@ for "_i" from 1 to 10 do {
     private _testPos = _targetPosition getPos [random 150 + 150, random 360];
     if !(surfaceIsWater _testPos) exitWith { _dropPos = _testPos };
 };
-Debug_1("Paradrop: Target position %1, Drop position %2", _targetPosition, _dropPos);
+Debug_2("Paradrop: Target position %1, Drop position %2",_targetPosition,_dropPos);
 
 private _entryDistance = 350;
 _plane flyInHeight 250;
@@ -164,7 +163,7 @@ if(_plane getVariable ["dropPosReached", false] && {!(_plane getVariable ["plane
             (time - _startTime > 30) 
             || ((position _apc) select 2) < 2 
             || {isNull _parachute
-            || {(count (lineIntersectsWith [getPosASL _apc, (getPosASL _apc) vectorAdd [0, 0, -0.5], _apc, _parachute])) > 0 }}
+            || {lineIntersectsWith[getPosASL _apc, getPosASL _apc vectorAdd[0,0,-0.5], _apc, _parachute] isNotEqualTo [] }}
         };
 
         _parachute disableCollisionWith _apc;
@@ -178,7 +177,7 @@ if(_plane getVariable ["dropPosReached", false] && {!(_plane getVariable ["plane
             _x enableAI "AUTOTARGET";
         } forEach _apcCrew;
 
-        [_apc] call A3A_fnc_smokeCoverAuto;
+        // [_apc] call A3A_fnc_smokeCoverAuto;
         
         {
             unassignVehicle _x;
@@ -211,7 +210,7 @@ if(_plane getVariable ["dropPosReached", false] && {!(_plane getVariable ["plane
         //Move them into alternating left/right positions, so their parachutes are less likely to kill each other
         private _sideOffset = [1, -1] select (_forEachIndex % 2 == 0);
         private _pos = _plane modelToWorld [7 * _sideOffset, -20, -5];
-        _x setPosASL (AGLtoASL _pos);
+        _x setPosASL (AGLToASL _pos);
         _x setVelocity _troopVelocity;
 
         removeBackpack _x;
@@ -223,24 +222,11 @@ if(_plane getVariable ["dropPosReached", false] && {!(_plane getVariable ["plane
             waitUntil {sleep 0.25; getPosATL _unit # 2 < 120};
 
             _unit addBackpack "B_Parachute";
-            if !("lowTech" in A3A_factionEquipFlags) then {
-                if !(disableAutoSmokeCover) then {
-                    private _smokeGrenade = selectRandom allSmokeGrenades;
-                    private _smoke = _smokeGrenade createVehicle (getPosATL _unit);
-                    _smoke attachTo [_unit, [0,0,0]];
-                    _unit setVariable ["jumpSave_Smoke", _smoke];
-                };
-            };
 
             private _startLand = time;
             waitUntil {
                 sleep 0.5;
                 isTouchingGround _unit || (time - _startLand > 30)
-            };
-
-            private _smoke = _unit getVariable "jumpSave_Smoke";
-            if (!isNil "_smoke") then {
-                detach _smoke;
             };
 
             removeBackpack _unit;
@@ -276,4 +262,4 @@ if ([_plane, _groupPilot, _targetPosition] call A3A_fnc_checkAndSpawnAttack) exi
 private _wp2 = _groupPilot addWaypoint [_originPosition, -1];
 _wp2 setWaypointType "MOVE";
 _wp2 setWaypointSpeed "FULL";
-_wp2 setWaypointStatements ["true", "if !(local this) exitWith {}; deleteVehicle (vehicle this); {deleteVehicle _x} forEach thisList"];
+_wp2 setWaypointStatements ["true", "if !(local this) exitWith {}; deleteVehicle (vehicle this); deleteVehicle thisList"];

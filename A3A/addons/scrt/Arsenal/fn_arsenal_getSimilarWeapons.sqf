@@ -9,7 +9,6 @@
 // 	How to use:
 // 	[_weapons] call SCRT_fn_common_getSimilarWeapons;
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 #define BLACKLISTED_CLASSES ["Rifle_Base_F", "Rifle_Long_Base_F","Rifle_Short_Base_F", "Pistol_Base_F", "Launcher_Base_F","gm_rifle_base", "gm_machineGun_base", "gm_launcher_base", "vn_rifle", "vn_rifle762", "vn_lmg", "vn_pistol","vn_rifle_boltaction_base","vn_rifle_boltaction_clip_base","vn_shotgun","vn_smg","vn_sa7","vn_Launcher_Base_F","vn_rpg2","Uns_Rifle","Uns_Rifle762","Uns_LMG","Uns_HMG","uns_Shotgun","uns_Rifle_boltaction_base","uns_Rifle_boltaction_clip_base","Uns_Pistol"]
 
@@ -27,15 +26,15 @@ private _baseInputClassesMap = createHashMap;
 	private _item = _x select 0;
 	private _quantity = _x select 1;
 
-	_baseConfig = inheritsFrom (configFile >> "CfgWeapons" >> _item);
-	_cfgName = configName _baseConfig;
+	private _baseConfig = inheritsFrom (configFile >> "CfgWeapons" >> _item);
+	private _cfgName = configName _baseConfig;
 
 	if (_cfgName in BLACKLISTED_CLASSES) then {
 		continue;
 	};
 
 	private _similarClassnames = _weaponConfigs select {
-		_weaponConfig = inheritsFrom (configFile >> "CfgWeapons" >> _x);
+		private _weaponConfig = inheritsFrom (configFile >> "CfgWeapons" >> _x);
 		configName _weaponConfig == _cfgName
 	};
 
@@ -49,7 +48,7 @@ private _baseInputClassesMap = createHashMap;
 	};
 
 	private _originItemFireModes = getArray (configFile >> "CfgWeapons" >> _item >> "modes");
-	private _originItemMuzzles = count (getArray (configfile >> "CfgWeapons" >> _item >> "muzzles"));
+	private _originItemMuzzles = count (getArray (configFile >> "CfgWeapons" >> _item >> "muzzles"));
 	private _originItemOpticSystem = getText(configFile >> "CfgWeapons" >> _item >> "LinkedItems" >> "LinkedItemsOptic" >> "slot");
 	private _originMagazines = getArray (configFile >> "CfgWeapons" >> _item >> "magazineWell");
 	_originMagazines sort true;
@@ -58,14 +57,14 @@ private _baseInputClassesMap = createHashMap;
 	_similarClassnames = _similarClassnames select {
 		private _weapon = _x;
 		private _weaponFireModes = getArray (configFile >> "CfgWeapons" >> _weapon >> "modes"); //separating weapons with different firing modes
-		private _weaponMuzzles = count (getArray (configfile >> "CfgWeapons" >> _weapon >> "muzzles")); //distincting weapons with underbarrels
+		private _weaponMuzzles = count (getArray (configFile >> "CfgWeapons" >> _weapon >> "muzzles")); //distincting weapons with underbarrels
 		private _weaponSystem = getText(configFile >> "CfgWeapons" >> _weapon >> "LinkedItems" >> "LinkedItemsOptic" >> "slot"); //separating weapons with different mount systems
 		private _weaponMagazines = getArray (configFile >> "CfgWeapons" >> _weapon >> "magazineWell");
 		_weaponMagazines sort true;
 		_originItemFireModes isEqualTo _weaponFireModes && _weaponMuzzles == _originItemMuzzles && _originItemOpticSystem == _weaponSystem && _originMagazines isEqualTo _weaponMagazines
 	};
 
-	Debug_3("Weapon: %1, Base Config: %2, Final similar weapons: %3", str _item, _cfgName, str _similarClassnames);
+	Debug_3("Weapon: %1, Base Config: %2, Final similar weapons: %3",str _item,_cfgName,str _similarClassnames);
 
 	_possibleClassesMap set [_cfgName, _similarClassnames];
 
@@ -98,7 +97,7 @@ private _result = [];
 
 //remove duplicates
 {
-	_item = _x select 0;
+	private _item = _x select 0;
 	_weapons deleteAt (_weapons findIf {(_x select 0) == _item});
 } forEach _result;
 

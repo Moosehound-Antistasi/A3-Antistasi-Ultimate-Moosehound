@@ -1,5 +1,7 @@
+#ifndef A3A_SCRIPT_MACROS_HPP
+#define A3A_SCRIPT_MACROS_HPP
 #include "\x\cba\addons\main\script_macros_common.hpp"
-//#include "script_macros_undef.hpp"
+#include "script_macros_defines.hpp"
 #include "cba_events.hpp"
 
 // Define CfgPatches class name for, well, patches.
@@ -30,8 +32,13 @@ Author:
     #define COMPONENT_PATH_FRAGMENT COMPONENT
     #define COMPONENT_PATH_FRAGMENT_F COMPONENT_F
 #else // SUBCOMPONENT
-    #define COMPONENT_PATH_FRAGMENT COMPONENT\SUBCOMPONENT
-    #define COMPONENT_PATH_FRAGMENT_F COMPONENT_F\SUBCOMPONENT
+    #ifndef SUBCOMPONENT_PATH_BASE
+        #define COMPONENT_PATH_FRAGMENT COMPONENT\SUBCOMPONENT
+        #define COMPONENT_PATH_FRAGMENT_F COMPONENT_F\SUBCOMPONENT
+    #else
+        #define COMPONENT_PATH_FRAGMENT COMPONENT\SUBCOMPONENT_PATH_BASE\SUBCOMPONENT
+        #define COMPONENT_PATH_FRAGMENT_F COMPONENT_F\SUBCOMPONENT_PATH_BASE\SUBCOMPONENT
+    #endif // SUBCOMPONENT_PATH_BASE
 
     #undef COMPILE_FILE
     #define COMPILE_FILE(var1) COMPILE_FILE_SYS(PREFIX,COMPONENT_PATH_FRAGMENT_F,var1)
@@ -54,6 +61,10 @@ Author:
     #undef PATHTOF
     #define PATHTOF(var1) PATHTOF_SYS(PREFIX,COMPONENT_PATH_FRAGMENT,var1)
 
+    #ifndef QSUBADDON
+        #define QSUBADDON QUOTE(SUBADDON)
+    #endif // QSUBADDON
+
     // Localization strings macros
     #undef CSTRING
     #define CSTRING(var1) QUOTE(TRIPLES($STR,SUBADDON,var1))
@@ -62,6 +73,10 @@ Author:
     #undef LLSTRING
     #define LLSTRING(var1) (localize LSTRING(var1))
 #endif // SUBCOMPONENT
+
+// Access to functions of subcomponents
+#define ESFUNC(component1,subcomponent1,func1) TRIPLES(PREFIX,DOUBLES(component1,subcomponent1),DOUBLES(fnc,func1))
+#define QESFUNC(component1,subcomponent1,func1) QUOTE(ESFUNC(component1,subcomponent1,func1))
 
 #undef PATHTO_FNC
 #define PATHTO_FNC(func) class func { \
@@ -83,12 +98,21 @@ Author:
 #undef PREP
 #undef PREPMAIN
 #ifdef DISABLE_COMPILE_CACHE
+    #define LINKFUNC(var1) { call FUNC(var1) }
+    #define LINKFUNCMAIN(var1) { call FUNCMAIN(var1) }
     #define PREP(var1) FUNC(var1) = compile preprocessFileLineNumbers 'PATHTO_SYS(PREFIX,COMPONENT_PATH_FRAGMENT_F,functions\DOUBLES(FUNCTION_NAME_INSERT,var1))'
     #define PREPMAIN(var1) FUNCMAIN(var1) = compile preprocessFileLineNumbers 'PATHTO_SYS(PREFIX,COMPONENT_PATH_FRAGMENT_F,functions\DOUBLES(FUNCTION_NAME_INSERT,var1))'
 #else
+    #define LINKFUNC(var1) FUNC(var1)
+    #define LINKFUNCMAIN(var1) FUNCMAIN(var1)
     #define PREP(var1) ['PATHTO_SYS(PREFIX,COMPONENT_PATH_FRAGMENT_F,functions\DOUBLES(FUNCTION_NAME_INSERT,var1))', 'FUNC(var1)'] call SLX_XEH_COMPILE_NEW
     #define PREPMAIN(var1) ['PATHTO_SYS(PREFIX,COMPONENT_PATH_FRAGMENT_F,functions\DOUBLES(FUNCTION_NAME_INSERT,var1))', 'FUNCMAIN(var1)'] call SLX_XEH_COMPILE_NEW
 #endif
+
+// Quote prefix
+#ifndef QPREFIX
+    #define QPREFIX QUOTE(PREFIX)
+#endif // QPREFIX
 
 // Quote quote
 #ifndef QQUOTE
@@ -96,7 +120,9 @@ Author:
 #endif // QQUOTE
 
 // VARDEF used everywhere is CBA's RETDEF.
+#ifdef VARDEF
 #undef VARDEF
+#endif
 #define VARDEF(a,b) RETDEF(a,b)
 
 // More or less alias macros for PATHTOF, but used everywhere in Antistasi to
@@ -111,6 +137,25 @@ Author:
 // Should akshually be called QEPATHTOFOLDER ...
 // Keep the typo as an alias so ~1000 files don't show up in PR
 #define EQPATHTOFOLDER(var1,var2) QEPATHTOFOLDER(var1,var2)
+
+/* -------------------------------------------
+Macro: SNOOZE
+    A "sleep" command that isn't arbitrarily either 0.1 or 0.2 seconds,
+    but a consistent value to maybe be used across the codebase. Will
+    roughly equate to "one frame".
+
+Parameters:
+    None
+
+Example:
+    (begin example)
+        waitUntil { SNOOZE(); someCondition };
+    (end)
+
+Author:
+    UnseenKill/gor3Splatter
+------------------------------------------- */
+#define SNOOZE() sleep 0.001
 
 /* -------------------------------------------
 Macro: XOR
@@ -130,3 +175,22 @@ Author:
     Bohemia Interactive (https://community.bistudio.com/wiki/Operators)
 ------------------------------------------- */
 #define XOR(VAR1,VAR2) (((VAR1) || (VAR2)) && !((VAR1) && (VAR2)))
+
+/* -------------------------------------------
+Macro: MARKER_EXISTS
+    Evaluates to true if the given marker exists.
+
+Parameters:
+    VAR1 - the name of the marker to check for existence
+
+Example:
+    (begin example)
+        // return "true" if the marker "airport_2" exists
+        MARKER_EXISTS("airport_2");
+    (end)
+
+Author:
+    UnseenKill/gor3Splatter
+------------------------------------------- */
+#define MARKER_EXISTS(VAR1) (((VAR1) isEqualType "") && { (VAR1) in allMapMarkers })
+#endif

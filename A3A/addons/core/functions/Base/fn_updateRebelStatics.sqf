@@ -9,7 +9,6 @@
     Scope: Wherever you want to put garrison groups, probably server or HC
 */
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_target"];
 
@@ -55,8 +54,8 @@ if (_statics isEqualTo []) exitWith {};
 
 // Find unlocked & unoccupied statics
 private _freeStatics = _statics select {
-    (isNull gunner _x) &&
-    { !(_x getVariable["lockedForAI", false]) }
+    (isNull gunner _x) && 
+    { [_x] call A3A_fnc_canAIMountVehicle };
 };
 if (_freeStatics isEqualTo []) exitWith {};
 
@@ -142,13 +141,13 @@ _freeStatics apply {
         };
     } forEach _positions;
 
-    _vehicle setVehicleRadar ([0, 1] select (getNumber(configOf _vehicle >> "radarType") in [2, 4]));
+    _vehicle setVehicleRadar (parseNumber (getNumber(configOf _vehicle >> "radarType") in [2, 4]));
 };
 
 // 5. Fix lost assignments
 if (_assignedUnits isNotEqualTo []) then {
-    [_assignedUnits] joinSilent _staticGroup;
-    [_staticGroup, clientOwner] remoteExec ["setGroupOwner", 2];
+    _assignedUnits joinSilent _staticGroup;
+    [_staticGroup, clientOwner] remoteExec["setGroupOwner", 2];
 
     // Double check after 1 second
     [_assignedUnits] spawn {

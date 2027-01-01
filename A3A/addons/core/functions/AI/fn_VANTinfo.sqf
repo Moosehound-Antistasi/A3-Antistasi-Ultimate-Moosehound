@@ -2,8 +2,8 @@ params ["_veh", "_markerX", "_sideX"];
 
 
 private _positionX = getMarkerPos _markerX;
-private _enemiesS = if (_sideX == Invaders) then {Occupants} else {Invaders};
-private ["_groups","_knownX","_groupX"];
+private _enemiesS = [Invaders, Occupants] select (_sideX == Invaders);
+private ["_enemiesX","_groups","_knownX","_groupX"];
 
 while {alive _veh} do {
 	_knownX = [];

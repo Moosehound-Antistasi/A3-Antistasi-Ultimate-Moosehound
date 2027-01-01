@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 private _factionMoney = server getVariable ["resourcesFIA",0];
 private _hr = server getVariable ["hr",0];
@@ -15,7 +14,7 @@ private _missingMoney = ((_economicCalculation - _factionMoney) call BIS_fnc_num
 
 {
     private _city = _x;
-    private _cityData = server getVariable _city;
+    private _cityData = A3A_townData get _city;
     _cityData params ["_numCiv", "_numVeh", "_supportGov", "_supportReb"];
 
     _popTotal = _popTotal + _numCiv;
@@ -101,5 +100,5 @@ switch (victoryCondition) do
         };
     };
 
-    default {Error_1("Victory condition was not recognized. Condition given: %1", victoryCondition)};
+    default {Error_1("Victory condition was not recognized. Condition given: %1",victoryCondition)};
 };

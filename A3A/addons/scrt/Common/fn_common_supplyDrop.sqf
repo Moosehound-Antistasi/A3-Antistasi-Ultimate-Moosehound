@@ -1,5 +1,4 @@
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 params ["_plane", "_payload", "_supportType"];
 
@@ -7,12 +6,13 @@ private _planeVehicle = vehicle _plane;
 
 sleep random 5;
 
-Info_2("Dropping cargo at %1 (near %2)", getPos _planeVehicle, text nearestLocation [getPos _planeVehicle, "NameCity"]);
+private _nearestLocation = nearestLocation [getPos _planeVehicle, "NameCity"];
+Info_2("Dropping cargo at %1 (near %2)",getPos _planeVehicle,text _nearestLocation);
 
 if (alive _planeVehicle) then {
 
     private _supplyDrop = createVehicle [_payload, [getPos _planeVehicle select 0, getPos _planeVehicle select 1, (getPos _planeVehicle select 2)- 5], [], 0, "NONE"];
-    waituntil {!isnull _supplyDrop};
+    waitUntil {!isNull _supplyDrop};
     sleep 1.5;
 
     private _paraPos = nil;
@@ -36,8 +36,8 @@ if (alive _planeVehicle) then {
     
 	private _startTime = time;
 
-    [_supplyDrop, _para] spawn {
-        params ["_obj","_para"];
+    [_supplyDrop, _para, _startTime] spawn {
+        params ["_obj","_para","_startTime"];
 
         private _smokeShellVariants = ["SmokeShellRed", "SmokeShellGreen", "SmokeShellYellow", "SmokeShellPurple", "SmokeShellBlue", "SmokeShellOrange"];
 
@@ -47,7 +47,7 @@ if (alive _planeVehicle) then {
             || 
             isNull _para 
             || 
-            (count (lineIntersectsWith [getPosASL _obj, (getPosASL _obj) vectorAdd [0, 0, -0.5], _obj, _para])) > 0
+            lineIntersectsWith[getPosASL _obj, getPosASL _obj vectorAdd[0,0,-0.5], _obj, _para] isNotEqualTo []
             || 
             (time - _startTime) > 30
         };
@@ -58,11 +58,10 @@ if (alive _planeVehicle) then {
         detach _obj;
         
         // mark landing with smoke
-        _smokeShell = (selectRandom _smokeShellVariants) createVehicle (position _obj);
+        selectRandom _smokeShellVariants createVehicle position _obj;
 
         if(sunOrMoon < 1) then {
-            private _chemlightVariants = ["Chemlight_green", "Chemlight_red", "Chemlight_yellow", "Chemlight_blue"];
-            _chemLight = (selectRandom _chemlightVariants) createVehicle (position _obj);
+            selectRandom["Chemlight_green", "Chemlight_red", "Chemlight_yellow", "Chemlight_blue"] createVehicle position _obj;
         };
         
         if (!isNull _para) then {deleteVehicle _para};

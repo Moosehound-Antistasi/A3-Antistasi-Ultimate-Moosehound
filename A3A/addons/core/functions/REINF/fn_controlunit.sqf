@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params ["_units"];
 
 private _unit = _units select 0;
@@ -16,7 +15,7 @@ private _owner = player getVariable ["owner",player];
 if (_owner!=player) exitWith {[localize "STR_control_unit_hint_header", localize "STR_control_unit_error_ai_recursion"] call A3A_fnc_customHint;};
 
 {
-	if (_x != vehicle _x) then {
+	if (!isNull objectParent _x) then {
 	[_x] orderGetIn true;
 	};
 } forEach units group player;
@@ -30,7 +29,7 @@ private _eh1 = player addEventHandler ["HandleDamage", {
 	_unit removeEventHandler ["HandleDamage",_thisEventHandler];
 	//removeAllActions _unit;
 	selectPlayer _unit;
-	(units group player) joinsilent group player;
+	(units group player) joinSilent group player;
 	group player selectLeader player;
 	[localize "STR_control_unit_hint_header", localize "STR_control_unit_damage_control_return_player"] call A3A_fnc_customHint;
 	nil;
@@ -40,7 +39,7 @@ private _eh2 = _unit addEventHandler ["HandleDamage", {
 	_unit removeEventHandler ["HandleDamage",_thisEventHandler];
 	removeAllActions _unit;
 	selectPlayer (_unit getVariable "owner");
-	(units group player) joinsilent group player;
+	(units group player) joinSilent group player;
 	group player selectLeader player;
 	[localize "STR_control_unit_hint_header",localize "STR_control_unit_damage_control_return_ai"] call A3A_fnc_customHint;
 	nil;
@@ -74,7 +73,7 @@ waitUntil {sleep 1;
 
 removeAllActions _unit;
 selectPlayer (_unit getVariable ["owner",_unit]);
-(units group player) joinsilent group player;
+(units group player) joinSilent group player;
 group player selectLeader player;
 _unit removeEventHandler ["HandleDamage",_eh2];
 player removeEventHandler ["HandleDamage",_eh1];

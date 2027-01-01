@@ -22,36 +22,34 @@ private _checkTypes = ["#crater","#crateronvehicle","#soundonvehicle","#particle
 			private _alto = abs ((_p2 select 2) - (_p1 select 2));
 			if (_ancho > 2 && _grueso > 0.5 && _alto > 2) then {
 				if (_typeX isEqualTo "") then {
-					_small pushback _x
+					_small pushBack _x
 				} else {
-					_big pushback _x;
+					_big pushBack _x;
 				};
 			};
 		};
 	};
-} foreach (_objectsX - _roads);
+} forEach (_objectsX - _roads);
 
-if ((count _big == 0) and (count _small == 0)) exitWith {[]};
-if !(_big isEqualTo []) then {_objectX = [_big,_unit] call BIS_fnc_nearestPosition} else {_objectX = [_small,_unit] call BIS_fnc_nearestPosition};
+if ((_big isEqualTo []) and (_small isEqualTo [])) exitWith {[]};
+if (_big isNotEqualTo []) then {_objectX = [_big,_unit] call BIS_fnc_nearestPosition} else {_objectX = [_small,_unit] call BIS_fnc_nearestPosition};
 if (isNull _objectX) exitWith {_pos};
 
 if !(_objectX isKindOf "House") then {
 	private _arr = _groupX getVariable ["usedForCover",[]];
 	_arr pushBack _objectX;
 	_groupX setVariable ["usedForCover",_arr];
-	[_objectX,_groupX] spawn {
+
+	[{
 		params ["_objectX", "_groupX"];
-		sleep 60;
-		private ["_objectX","_groupX","_arr"];
-		if (!(isNull _groupX) and {!(isNull _objectX)}) then {
+		if (!isNull _groupX && !isNull _objectX) then {
 			private _arr = _groupX getVariable ["usedForCover",[]];
 			_arr = _arr - [_objectX];
 			_groupX setVariable ["usedForCover",_arr];
 		};
-	};
+	}, [_objectX, _groupX], 60] call CBA_fnc_waitAndExecute;
 };
 private _posEnemy = position _enemyX;
 private _pos = _posEnemy getPos [(_objectX distance _posEnemy) + 2, _posEnemy getDir _objectX];
-
 
 _pos

@@ -1,3 +1,5 @@
+#pragma hemtt ignore_variables ["_fnc_saveNames","_fnc_createLoadoutData","_fnc_copyLoadoutData","_fnc_generateAndSaveUnitsToTemplate","_fnc_saveToTemplate"]
+
 //////////////////////////////
 //   Civilian Information   //
 //////////////////////////////
@@ -80,7 +82,7 @@
 //       Loadouts       //
 //////////////////////////
 
-_uniforms = [
+private _uniforms = [
         "gm_ge_ff_uniform_man_80_orn",
         "gm_gc_civ_uniform_pilot_80_blk",
         "gm_gc_civ_uniform_man_03_80_blu",
@@ -88,13 +90,19 @@ _uniforms = [
         "gm_gc_civ_uniform_man_03_80_gry"
     ];
 
-_postUni = ["gm_ge_dbp_uniform_suit_80_blu"];
+private _postUni = ["gm_ge_dbp_uniform_suit_80_blu"];
 
-_wokerUni = [ "gm_gc_civ_uniform_man_04_80_blu", "gm_gc_civ_uniform_man_04_80_gry"];
+private _wokerUni = [ "gm_gc_civ_uniform_man_04_80_blu", "gm_gc_civ_uniform_man_04_80_gry"];
 
-_civHats = ["gm_ge_headgear_winterhat_80_oli", "gm_ge_headgear_hat_beanie_blk"];
+private _civHats = ["gm_ge_headgear_winterhat_80_oli", "gm_ge_headgear_hat_beanie_blk"];
 
-["uniforms", _uniforms + _postUni + _wokerUni ] call _fnc_saveToTemplate;
+private _vipUniforms = [
+    "gm_gc_army_uniform_dress_80_gry",
+    "gm_gc_pol_uniform_dress_80_blu",
+    "gm_ge_pol_uniform_suit_80_grn"
+];
+
+["uniforms", _uniforms + _postUni + _wokerUni + _vipUniforms] call _fnc_saveToTemplate;
 
 ["headgear", _civHats] call _fnc_saveToTemplate;
 
@@ -110,6 +118,8 @@ _loadoutData set ["pressHelmets", ["gm_dk_headgear_m96_blu"]];
 _loadoutData set ["maps", ["ItemMap"]];
 _loadoutData set ["watches", ["ItemWatch"]];
 _loadoutData set ["compasses", ["ItemCompass"]];
+_loadoutData set ["vipUniforms", _vipUniforms];
+_loadoutData set ["sidearms", ["gm_pm_blk", "gm_p210_blk", "gm_m49_blk"]];
 
 
 private _manTemplate = {
@@ -143,8 +153,21 @@ private _pressTemplate = {
     ["watches"] call _fnc_addWatch;
     ["compasses"] call _fnc_addCompass;
 };
+private _vipTemplate = {
+    ["vipUniforms"] call _fnc_setUniform;
+
+    ["items_medical_standard"] call _fnc_addItemSet;
+
+    ["maps"] call _fnc_addMap;
+    ["watches"] call _fnc_addWatch;
+    ["compasses"] call _fnc_addCompass;
+
+    ["sidearms"] call _fnc_setHandgun;
+    ["handgun", 2] call _fnc_addMagazines;
+};
 private _prefix = "militia";
 private _unitTypes = [
+    ["VIP", _vipTemplate],
     ["Press", _pressTemplate],
     ["Worker", _workerTemplate],
     ["Man", _manTemplate]

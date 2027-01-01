@@ -1,9 +1,10 @@
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 params ["_unit", "_type", "_isRival"];
 
 if (isNil "_unit" || {isNull _unit}) exitWith {};
+
+private _side = side (group _unit);
 
 switch (true) do {
 	case ("Traitor" in _type);

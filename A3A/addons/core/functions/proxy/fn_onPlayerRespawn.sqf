@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 if (isDedicated) exitWith {};
 params ["_newUnit","_oldUnit"];
 
@@ -20,7 +19,7 @@ if (isServer) then {
 };
 
 removeAllActions _oldUnit;
-[_oldUnit] spawn A3A_fnc_postmortem;
+[_oldUnit] remoteExecCall[QFUNCMAIN(postmortem), 2];
 
 _oldUnit setVariable ["incapacitated",false,true];
 _newUnit setVariable ["incapacitated",false,true];
@@ -29,7 +28,7 @@ _newUnit setVariable ["incapacitated",false,true];
 
 if (side group _newUnit == teamPlayer) then
 {
-	_owner = _oldUnit getVariable ["owner",_oldUnit];
+	private _owner = _oldUnit getVariable ["owner",_oldUnit];
 
 	if (_owner != _oldUnit) exitWith {
 		[localize "STR_A3A_proxy_remoteai_header", localize "STR_A3A_proxy_remoteai_desc"] call A3A_fnc_customHint; 
@@ -38,14 +37,12 @@ if (side group _newUnit == teamPlayer) then
 		deleteVehicle _newUnit
 	};
 
-	_nul = [0,-1,getPos _oldUnit] remoteExec ["A3A_fnc_citySupportChange",2];
-
-	_score = _oldUnit getVariable ["score",0];
-	_punish = _oldUnit getVariable ["punish",0];
-	_moneyX = _oldUnit getVariable ["moneyX",0];
+	private _score = _oldUnit getVariable ["score",0];
+	private _punish = _oldUnit getVariable ["punish",0];
+	private _moneyX = _oldUnit getVariable ["moneyX",0];
 	_moneyX = round (_moneyX - (_moneyX * (deathPenalty / 100)));
-	_eligible = _oldUnit getVariable ["eligible",true];
-	_rankX = _oldUnit getVariable ["rankX","PRIVATE"];
+	private _eligible = _oldUnit getVariable ["eligible",true];
+	private _rankX = _oldUnit getVariable ["rankX","PRIVATE"];
 
 	if (_moneyX < 0) then {_moneyX = 0};
 
@@ -67,7 +64,7 @@ if (side group _newUnit == teamPlayer) then
     	_newUnit addOwnedMine _x;
     } count (getAllOwnedMines (_oldUnit));
 	{
-		if (_x getVariable ["owner", ObjNull] == _oldUnit) then {
+		if (_x getVariable ["owner", objNull] == _oldUnit) then {
 			_x setVariable ["owner", _newUnit, true];
 		};
 	} forEach (units group _newUnit);
@@ -108,18 +105,18 @@ if (side group _newUnit == teamPlayer) then
 				if(((server getVariable ["hr",0]) <= 10) && (tierWar >= 2)) then
 				{
 					_warningText = "<t font ='PuristaBold' align = 'center' size='0.8' color='#bd0000'>" + localize "STR_A3AU_respawn_warning" +"</t>"+"<br />"+"<t font ='PuristaSemibold' align = 'center' size='0.55' color='#ebebeb'>" + format [localize "STR_A3AU_respawn_warning_info", (A3A_faction_reb get "name"), ((server getVariable ["hr",0])-1)]+"</t>"+"<br />"+"<t font ='PuristaSemibold' align = 'center' size='0.4' color='#ebebeb'>" + format [localize "STR_chats_player_kia", _deathPenaltyNum]+"</t>";
-					[_warningText,0,safezoneY+0.05] spawn BIS_fnc_dynamicText;
+					[_warningText,0,safeZoneY+0.05] spawn BIS_fnc_dynamicText;
 				};
 
 				if(((server getVariable ["hr",0]) > 10) && (tierWar >= 2)) then
 				{
 					_warningText = "<t font ='PuristaSemibold' align = 'center' size='0.5' color='#ebebeb'>" + format [localize "STR_chats_player_kia", _deathPenaltyNum]+"</t>";
-					[_warningText,0,safezoneY+0.05] remoteExec ["BIS_fnc_dynamicText"];
+					[_warningText,0,safeZoneY+0.05] remoteExec ["BIS_fnc_dynamicText"];
 				};
 			};
         };
 
-		default {Error_1("Lose HR on death num was not recognized. Condition given: %1", loseHROnDeath)};
+		default {Error_1("Lose HR on death num was not recognized. Condition given: %1",loseHROnDeath)};
     };
 
 	disableUserInput false;
@@ -132,27 +129,27 @@ if (side group _newUnit == teamPlayer) then
 	[(selectRandom unlockedmaps),"","",(selectRandom unlockedCompasses),(selectRandom unlockedwatches),""]];
 
 	if (!isPlayer (leader group _newUnit)) then {(group _newUnit) selectLeader _newUnit};
-	_newUnit addEventHandler ["FIRED", 
+	_newUnit addEventHandler ["Fired", 
 	{
-		_player = _this select 0;
+		params["_player"];
 		if (captive _player) then {
-			if ({if (((side _x == Occupants) or (side _x == Invaders)) and (_x distance _player < 300)) exitWith {1}} count allUnits > 0) then
+			if (allUnits findIf { side _x in[Invader, Occupants] && {_x distance player < 300} } != -1) then
 			{
 				[_player,false] remoteExec ["setCaptive",0,_player];
 				_player setCaptive false;
 			}
 			else
 			{
-				_city = [citiesX,_player] call BIS_fnc_nearestPosition;
-				_size = [_city] call A3A_fnc_sizeMarker;
-				_dataX = server getVariable _city;
+				private _city = [citiesX,_player] call BIS_fnc_nearestPosition;
+				private _size = [_city] call A3A_fnc_sizeMarker;
+				private _dataX = A3A_townData get _city;
 				if (random 100 < _dataX select 2) then
 				{
 					if (_player distance getMarkerPos _city < _size * 1.5) then
 					{
 						[_player,false] remoteExec ["setCaptive",0,_player];
 						_player setCaptive false;
-						if (vehicle _player != _player) then
+						if (!isNull objectParent _player) then
 						{
 							{if (isPlayer _x) then {[_x,false] remoteExec ["setCaptive",0,_x]; _x setCaptive false}} forEach ((assignedCargo (vehicle _player)) + (crew (vehicle _player)) - [_player]);
 						};
@@ -165,7 +162,7 @@ if (side group _newUnit == teamPlayer) then
 	_newUnit addEventHandler ["InventoryOpened",
 	{
 		private ["_playerX","_containerX","_typeX"];
-		_control = false;
+		private _control = false;
 		_playerX = _this select 0;
 		if (captive _playerX) then
 		{
@@ -173,16 +170,16 @@ if (side group _newUnit == teamPlayer) then
 			_typeX = typeOf _containerX;
 			if (((_containerX isKindOf "CAManBase") and (!alive _containerX)) or (_typeX in [A3A_faction_occ get "ammobox", A3A_faction_inv get "ammobox"])) then
 			{
-				if ({if (((side _x== Invaders) or (side _x== Occupants)) and (_x knowsAbout _playerX > 1.4)) exitWith {1}} count allUnits > 0) then
+				if (allUnits findIf { (side _x in [Invaders, Occupants]) && (_x knowsAbout _playerX > 1.4) } != -1) then
 				{
 					[_playerX,false] remoteExec ["setCaptive",0,_playerX];
 					_playerX setCaptive false;
 				}
 				else
 				{
-					_city = [citiesX,_playerX] call BIS_fnc_nearestPosition;
-					_size = [_city] call A3A_fnc_sizeMarker;
-					_dataX = server getVariable _city;
+					private _city = [citiesX,_playerX] call BIS_fnc_nearestPosition;
+					private _size = [_city] call A3A_fnc_sizeMarker;
+					private _dataX = A3A_townData get _city;
 					if (random 100 < _dataX select 2) then
 					{
 						if (_playerX distance getMarkerPos _city < _size * 1.5) then
@@ -203,19 +200,19 @@ if (side group _newUnit == teamPlayer) then
 	};
 	_newUnit addEventHandler ["HandleHeal",
 	{
-		_player = _this select 0;
+		params["_player"];
 		if (captive _player) then
 		{
-			if ({((side _x== Invaders) or (side _x== Occupants)) and (_x knowsAbout _player > 1.4)} count allUnits > 0) then
+			if (allUnits findIf {side _x in [Invaders, Occupants] && {_x knowsAbout _player > 1.4}} != -1) then
 			{
 				[_player,false] remoteExec ["setCaptive",0,_player];
 				_player setCaptive false;
 			}
 			else
 			{
-				_city = [citiesX,_player] call BIS_fnc_nearestPosition;
-				_size = [_city] call A3A_fnc_sizeMarker;
-				_dataX = server getVariable _city;
+				private _city = [citiesX,_player] call BIS_fnc_nearestPosition;
+				private _size = [_city] call A3A_fnc_sizeMarker;
+				private _dataX = A3A_townData get _city;
 				if (random 100 < _dataX select 2) then
 				{
 					if (_player distance getMarkerPos _city < _size * 1.5) then
@@ -229,26 +226,21 @@ if (side group _newUnit == teamPlayer) then
 	}];
 	_newUnit addEventHandler ["WeaponAssembled",
 	{
-		private _veh = _this select 1;
+		params["","_veh"];
 		[_veh, teamPlayer] call A3A_fnc_AIVEHinit;		// will flip/capture if already initialized
 		if (_veh isKindOf "StaticWeapon") then {
-			if (not(_veh in staticsToSave)) then {
-				staticsToSave pushBack _veh;
-				publicVariable "staticsToSave";
-			};
-			_markersX = markersX select {sidesX getVariable [_x,sideUnknown] == teamPlayer};
-			_pos = position _veh;
+	        [_veh] call A3A_fnc_addToStaticsToSave;
+			private _markersX = markersX select {sidesX getVariable [_x,sideUnknown] == teamPlayer};
+			private _pos = position _veh;
 			if (_markersX findIf {_pos inArea _x} != -1) then {
 				[(localize "STR_antistasi_actions_move_assets_static_deployed_header"), (localize "STR_antistasi_actions_move_assets_static_deployed_hint")] call A3A_fnc_customHint;
 			};
 		};
 	}];
-	_newUnit addEventHandler ["WeaponDisassembled",
-	{
-		_bag1 = _this select 1;
-		_bag2 = _this select 2;
-		[_bag1] remoteExec ["A3A_fnc_postmortem", 2];
-		[_bag2] remoteExec ["A3A_fnc_postmortem", 2];
+
+	_newUnit addEventHandler ["WeaponDisassembled", {
+		[_this select 1, true] remoteExecCall[QFUNCMAIN(despawnQueueEntity), 2];
+		[_this select 2, true] remoteExecCall[QFUNCMAIN(despawnQueueEntity), 2];
 	}];
 
 	if (areRivalsDiscovered) then {
@@ -278,4 +270,6 @@ if (staminaEnabled isEqualTo false) then {
 }; 
  
 private _newWeaponSway = swayEnabled / 100;
-_newunit setCustomAimCoef _newWeaponSway;
+_newUnit setCustomAimCoef _newWeaponSway;
+
+[CBA_EVENT_CLIENT_PLAYER_RESPAWNED, [_newUnit], _newUnit] call FUNCMAIN(triggerTargetEvent);

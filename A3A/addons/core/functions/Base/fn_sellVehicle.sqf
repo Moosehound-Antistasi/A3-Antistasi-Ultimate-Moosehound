@@ -32,9 +32,8 @@ params [
     ["_veh",objNull,[objNull]]
 ];
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
-#define OccAndInv(VAR) (FactionGet(occ, VAR) + FactionGet(inv, VAR))
+#define OccAndInv(VAR) (FactionGet(occ,VAR) + FactionGet(inv,VAR))
 
 /*
 Blacklisted Assets
@@ -45,7 +44,7 @@ Reason for this is that those items are one or more of the following:
 - are no proper "statics" in terms of weaponized statics but for example the ACE spotting scoped
 - something else
 */
-_blacklistedAssets = [
+private _blacklistedAssets = [
 "ACE_I_SpottingScope","ACE_O_SpottingScope","ACE_O_T_SpottingScope","ACE_B_SpottingScope","ACE_B_T_SpottingScope","ACE_SpottingScopeObject",
 "O_Static_Designator_02_F","B_Static_Designator_01_F","B_W_Static_Designator_01_F",
 "vn_o_nva_spiderhole_01","vn_o_nva_spiderhole_02","vn_o_nva_spiderhole_03",
@@ -71,12 +70,12 @@ if !(_inArea > -1) exitWith {
 	[localize "STR_A3A_Base_sellVehicle_header", localize "STR_A3A_Base_sellVehicle_err0"] remoteExecCall ["SCRT_fnc_misc_deniedHint",_player];
 };
 
-if ({isPlayer _x} count crew _veh > 0) exitWith {
+if (crew _veh findIf {isPlayer _x} != -1) exitWith {
     [localize "STR_A3A_Base_sellVehicle_header", localize "STR_A3A_Base_sellVehicle_err1"] remoteExecCall ["SCRT_fnc_misc_deniedHint",_player];
 };
 
 /*
-_owner = _veh getVariable ["ownerX",""];
+private _owner = _veh getVariable ["ownerX",""];
 if !(_owner isEqualTo "" || {getPlayerUID _player isEqualTo _owner}) exitWith {  // Vehicle cannot be sold if owned by another player.
     [localize "STR_A3A_Base_sellVehicle_header", localize "STR_A3A_Base_sellVehicle_err2"] remoteExecCall ["SCRT_fnc_misc_deniedHint",_player];
 };
@@ -91,7 +90,7 @@ private _costs = call {
     if (_veh isKindOf "StaticWeapon") exitWith {100};			// in case rebel static is same as enemy statics
     if (_typeX in (FactionGet(all,"vehiclesReb") + FactionGet(reb,"vehiclesCivCar") + FactionGet(reb,"vehiclesCivTruck"))) exitWith { ([_typeX] call A3A_fnc_vehiclePrice) / 2 };
 
-    private _rebAa = FactionGet(reb, "vehiclesAA");
+    private _rebAa = FactionGet(reb,"vehiclesAA");
     if (_rebAa isNotEqualTo [] && {_typeX isEqualTo _rebAa}) exitWith {([_typeX] call A3A_fnc_vehiclePrice) / 2};
 
     if (

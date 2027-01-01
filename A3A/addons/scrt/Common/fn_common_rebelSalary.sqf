@@ -17,7 +17,6 @@ Example:
 [_resAdd] call SCRT_fnc_common_rebelSalary;
 */
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 params ["_resAdd"];
 
@@ -36,7 +35,7 @@ if(_rebels isEqualTo []) exitWith {
 private _rebelsCount = count _rebels;
 private _totalSalary = _resAdd / 4;
 
-_nul = [_totalSalary, _rebelsCount, _rebels] spawn {
+[_totalSalary, _rebelsCount, _rebels] spawn {
 	params ["_totalSalary", "_rebelsCount", "_rebels"];
 	private _incomePerPlayer = round(_totalSalary / _rebelsCount);
 	if (!finite _incomePerPlayer) then { _incomePerPlayer = 300; };
@@ -49,15 +48,13 @@ _nul = [_totalSalary, _rebelsCount, _rebels] spawn {
 			name _x,
 			_incomePerPlayer, 
 			A3A_faction_civ get "currencySymbol",
-			call SCRT_fnc_misc_getWorldName
+			[] call SCRT_fnc_misc_getWorldName
 		];
 
 		sleep 10;
 		
 		[petros, "income", _paycheckText] remoteExec ["A3A_fnc_commsMP", _x];
 	} forEach _rebels;
-
-	terminate _thisScript;
 };
 
 _resAdd = _resAdd - _totalSalary;

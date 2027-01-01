@@ -16,9 +16,8 @@ params ["_mortar", "_crewGroup", "_supportName", "_sleepTime"];
 */
 
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
-Info_1("Sleep time: %1", str _sleepTime);
+Info_1("Sleep time: %1",str _sleepTime);
 
 //Sleep to simulate the time it would need to set the support up
 sleep _sleepTime;
@@ -50,10 +49,10 @@ switch (inactivityLevelRivals) do {
 };
 _mortar setVariable ["Callsign", _supportName, true];
 
-Info_1("Number of rounds: %1", str _numberOfRounds);
+Info_1("Number of rounds: %1",str _numberOfRounds);
 
 //A function to repeatedly fire onto a target without loops by using an EH
-_fn_executeMortarFire =
+private _fn_executeMortarFire =
 {
     params ["_mortar"];
 
@@ -104,15 +103,14 @@ if (count _targetList > 0) then {
 	private _target = _targetList select 0;
 	private _targetParams = _target select 0;
 	private _targetPos = _targetParams select 0;
-	{ 
-		[
-			"RivalsActivityDetected", 
-			[
-				format [localize "STR_rivals_activity_header",  A3A_faction_riv get "name"], 
-				format [localize "STR_rivals_activity_roving_mortar_description", A3A_faction_riv get "name"]
-			]
-		] remoteExec ["BIS_fnc_showNotification", _x];
-	} forEach ((call BIS_fnc_listPlayers) select {side _x in [teamPlayer, civilian] && {(position _x) distance _targetPos < 100}});
+    private _targets = (call BIS_fnc_listPlayers) select {side _x in [teamPlayer, civilian] && {(position _x) distance _targetPos < 100}};
+    [
+        "RivalsActivityDetected", 
+        [
+            format[localize "STR_rivals_activity_header", A3A_faction_riv get "name"], 
+            format[localize "STR_rivals_activity_roving_mortar_description", A3A_faction_riv get "name"]
+        ]
+    ] remoteExec["BIS_fnc_showNotification", _targets];
 };
 
 _mortar setVariable ["CurrentlyFiring", false, true];
@@ -128,7 +126,7 @@ while {_timeAlive > 0} do
             private _target = _targetList deleteAt 0;
             server setVariable [format ["%1_targets", _supportName], _targetList, true];
 
-            Info_1("Next target is %1", _target);
+            Info_1("Next target is %1",_target);
 
             //Parse targets
             private _targetParams = _target select 0;
@@ -145,20 +143,20 @@ while {_timeAlive > 0} do
 
             //Show target to players if change is high enough
             private _targetMarker = createMarker [format ["%1_targetMarker", _supportName], _targetPos];
-            _targetMarker setMarkerShape "ELLIPSE";
-            _targetMarker setMarkerBrush "Grid";
-            _targetMarker setMarkerSize [_distance + 25, _distance + 25];
+            _targetMarker setMarkerShapeLocal "ELLIPSE";
+            _targetMarker setMarkerBrushLocal "Grid";
+            _targetMarker setMarkerSizeLocal [_distance + 25, _distance + 25];
 
             private _textMarker = createMarker [format ["%1_text", _supportName], _targetPos];
-            _textMarker setMarkerShape "ICON";
-            _textMarker setMarkerType "mil_dot";
-            _textMarker setMarkerText (localize "STR_marker_roving_mortar_target");
+            _textMarker setMarkerShapeLocal "ICON";
+            _textMarker setMarkerTypeLocal "mil_dot";
+            _textMarker setMarkerTextLocal (localize "STR_marker_roving_mortar_target");
 
             //Makes sure that all units escape before attacking
             [Rivals, _targetMarker] spawn A3A_fnc_clearTargetArea;
 
-			_targetMarker setMarkerColor colorRivals;
-            _textMarker setMarkerColor colorRivals;
+			_targetMarker setMarkerColorLocal colorRivals;
+            _textMarker setMarkerColorLocal colorRivals;
             _targetMarker setMarkerAlpha 1;
             _textMarker setMarkerAlpha 1;
 
@@ -173,9 +171,8 @@ while {_timeAlive > 0} do
     //Mortar somehow destroyed
     if
     (
-        !(alive _mortar) ||
-        {({alive _x} count (units _crewGroup)) == 0 ||
-        {_mortar getVariable ["Stolen", false]}}
+        !alive _mortar || _mortar getVariable ["Stolen", false] ||
+        { units _crewGroup findIf { alive _x } == -1 }
     ) exitWith
     {
         ["TaskSucceeded", ["", format [localize "STR_notifiers_roving_mortar_crew_killed", A3A_faction_riv get "name"]]] remoteExec ["BIS_fnc_showNotification", teamPlayer];
@@ -185,7 +182,7 @@ while {_timeAlive > 0} do
     if (!(_mortar getVariable "CurrentlyFiring") && (_numberOfRounds <= 0)) exitWith
     {
         sleep _sleepTime;
-        Info_1("%1 has no more rounds left to fire, aborting routine", _supportName);
+        Info_1("%1 has no more rounds left to fire, aborting routine",_supportName);
     };
 
     sleep 5;
@@ -202,7 +199,7 @@ _crewGroup setBehaviour "SAFE";
 
 _mortar setVariable ['isFireMissionEnded', true];
 
-if({alive _x} count (units _crewGroup) != 0) then
+if((units _crewGroup) findIf {alive _x} != -1) then
 {
     //Crew left, activating despawner
     [_crewGroup] spawn A3A_fnc_groupDespawner;
@@ -218,4 +215,4 @@ server setVariable [format ["%1_targets", _supportName], nil, true];
 deleteMarker (format ["%1_targetMarker", _supportName]);
 deleteMarker (format ["%1_text", _supportName]);
 
-Info_1("Ended roving mortar and deleted data for %1", _supportName);
+Info_1("Ended roving mortar and deleted data for %1",_supportName);

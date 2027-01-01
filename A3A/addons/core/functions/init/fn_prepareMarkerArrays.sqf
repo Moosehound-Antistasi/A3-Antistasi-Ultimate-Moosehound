@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 private ["_allMarker", "_placementMarker", "_split", "_start", "_data"];
 
 _allMarker = allMapMarkers;
@@ -17,6 +16,7 @@ seaMarkers = [];
 seaSpawn = [];
 seaAttackSpawn = [];
 detectionAreas = [];
+fuelStationsX = [];
 
 fnc_sortPlacementMarker =
 {
@@ -97,7 +97,7 @@ fnc_sortPlacementMarker =
 
     default
     {
-        Error_1("Could not resolve marker %1", _x);
+        Error_1("Could not resolve marker %1",_x);
     };
   };
 } forEach _allMarker;
@@ -112,13 +112,16 @@ fnc_sortPlacementMarker =
 {
     private _spawnStr = format ["%1_vehicle_used", _x];
     if (isNil { spawner getVariable _spawnStr }) then {
-        Debug_1("Generating additional spawn places for %1", _x);
+        Debug_1("Generating additional spawn places for %1",_x);
         [_x, []] call A3A_fnc_initSpawnPlaces;
     };
 } forEach (airportsX + resourcesX + factories + outposts + seaports + milbases);
 
-//TEMPORARY FIX TO DETECT SPAWN MARKERS
-{
-  _nearestMarker = [spawnPoints, getMarkerPos _x] call BIS_fnc_nearestPosition;
-  server setVariable [format ["spawn_%1", _x], _nearestMarker, true];
-} forEach airportsX;
+if (spawnPoints isEqualTo []) then {
+    Warning("No spawnPoint markers found, airports will use their own marker position as spawn point.");
+} else {
+    airportsX apply {
+        private _nearestMarker = [spawnPoints, getMarkerPos _x] call BIS_fnc_nearestPosition;
+        server setVariable [format ["spawn_%1", _x], _nearestMarker, true];
+    };
+};

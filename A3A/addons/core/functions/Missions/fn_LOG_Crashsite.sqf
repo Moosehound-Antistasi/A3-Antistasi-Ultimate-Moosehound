@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 
 if (!isServer and hasInterface) exitWith {};
@@ -9,14 +8,14 @@ if (!isServer and hasInterface) exitWith {};
 
 params ["_markerX"];
 
-Info ("Crashsite");
+Info("Crashsite");
 
 private _missionOriginPos = getMarkerPos _markerX;
 private _difficult = random 10 < tierWar;
-private _bonus = if (_difficult) then {2} else {1};
-private _sideX = if (sidesX getVariable [_markerX,sideUnknown] == Occupants) then {Occupants} else {Invaders};
+private _bonus = [1, 2] select (_difficult);
+private _sideX = [Invaders, Occupants] select (sidesX getVariable [_markerX,sideUnknown] == Occupants);
 private _faction = Faction(_sideX);
-Info_3("Origin: %1, Hardmode: %2, Controlling Side: %3", _markerX, _difficult, _sideX);
+Info_3("Origin: %1, Hardmode: %2, Controlling Side: %3",_markerX,_difficult,_sideX);
 
 private _limit = if (_difficult) then {
 	45 call SCRT_fnc_misc_getTimeLimit
@@ -39,24 +38,24 @@ private _potentialSites = outposts + milbases + airportsX;
 _potentialSites = _potentialSites select {sidesX getVariable [_x,sideUnknown] != teamPlayer};
 private _deliverySite = getMarkerPos _markerX;
 
-if (count _potentialSites > 0) then {
+if (_potentialSites isNotEqualTo []) then {
     //TODO: find closest enemy outposts
-    _randomEnemySite = selectRandom _potentialSites;
+    private _randomEnemySite = selectRandom _potentialSites;
     _deliverySite = getMarkerPos _randomEnemySite;
 };
 
-Info_3("Difficulty: %1, Side: %2, Destination: %3", str _difficult, str _sideX, _destinationName);
+Info_3("Difficulty: %1, Side: %2, Destination: %3",str _difficult,str _sideX,_destinationName);
 
 //finding crash position
 private _angle = random 360;
 private _countX = 0;
-private _distance = if (_difficult) then {2000} else {3000};
+private _distance = [3000, 2000] select (_difficult);
 private _posCrashOrigin = [];
 private _respawnTeamPlayerMarkerPos = getMarkerPos respawnTeamPlayer;
 while {true} do {
 	_posCrashOrigin = _missionOriginPos getPos [_distance,_angle];
     _respawnTeamPlayerMarkerPos = getMarkerPos respawnTeamPlayer;
-    _outOfBounds = _posCrashOrigin findIf { (_x < 0) || {_x > worldSize}} != -1;
+    private _outOfBounds = _posCrashOrigin findIf { (_x < 0) || {_x > worldSize}} != -1;
 	if (!surfaceIsWater _posCrashOrigin 
         && _posCrashOrigin distance _respawnTeamPlayerMarkerPos < 4000 
         && _posCrashOrigin distance _respawnTeamPlayerMarkerPos > 2000
@@ -71,14 +70,8 @@ while {true} do {
 };
 
 // selecting classnames
-private _reconVehicleDroppod = _faction getOrDefault ["vehiclesDropPod", []];
-
-private _reconVehicleClass = selectRandom ((_faction get "vehiclesPlanesTransport") + (_faction get "uavsAttack") + _reconVehicleDroppod); //  + _reconVehicleDroppod
+private _reconVehicleClass = selectRandom (_faction get "vehiclesPlanesTransport");
 private _pilotClass = _faction get "unitPilot";
-
-if (_reconVehicleClass in _reconVehicleDroppod) exitWith { 
-    [_markerX] call A3A_fnc_LOG_Crashsite_Satellite;
-};
 
 private _searchHeliClassLight = _faction getOrDefault ["vehiclesHelisLight", []];
 private _searchHeliClassLightAttack = _faction getOrDefault ["vehiclesHelisLightAttack", []];
@@ -126,10 +119,10 @@ while {_iterations < 30} do {
     if(_crashPosition distance _respawnTeamPlayerMarkerPos < 2000 && _crashPosition distance _respawnTeamPlayerMarkerPos > 4000) exitWith {};
     _iterations = _iterations + 1; 
 };
-if (count _crashPosition == 0) then {_crashPosition = _posCrashOrigin};
+if (_crashPosition isEqualTo []) then {_crashPosition = _posCrashOrigin};
 
-Debug_1("Crashsite position has been found after %1 iterations.", str _iterations);
-Info_1("Crashsite position: %1", str _crashPosition);
+Debug_1("Crashsite position has been found after %1 iterations.",str _iterations);
+Info_1("Crashsite position: %1",str _crashPosition);
 
 //creating mission marker near crash site
 private _reconVehiclePlaceholder = createVehicle ["Land_Can_V2_F", [_crashPosition select 0, _crashPosition select 1, 0.9], [], 0, "CAN_COLLIDE"];
@@ -179,39 +172,39 @@ private _reconVehicleDummy = createVehicle [_reconVehicleClass, [0, 0, 250], [],
 private _quad = createVehicle ["I_Quadbike_01_F", [0, 0, 250], [], 0, "NONE"];
 _reconVehicleDummy attachTo [_quad];
 _reconVehicleDummy setDamage 0.2;
-_initPos = _crashPosition getPos [2500, random 360];
-_angleOffset = -32;
+private _initPos = _crashPosition getPos [2500, random 360];
+private _angleOffset = -32;
 _quad setPos (_initPos vectorAdd [0,0,1000]);
 
-_forwardVector = vectorDir _quad;
-_upVector = vectorUp _quad;
+private _forwardVector = vectorDir _quad;
+private _upVector = vectorUp _quad;
 
-_targetVector = (getPos _quad) vectorFromTo _crashPosition;
+private _targetVector = (getPos _quad) vectorFromTo _crashPosition;
 _quad setVectorDir _targetVector;
-_newForwardVector = vectorDir _quad;
-_angleCos = _newForwardVector vectorCos _targetVector;
+private _newForwardVector = vectorDir _quad;
+private _angleCos = _newForwardVector vectorCos _targetVector;
 _angle = acos(_angleCos) + _angleOffset;
 
 _quad setVectorUp [-cos (getDir _quad + 90), sin (getDir _quad + 90), 1 / (tan _angle)];
 _quad setVectorDirAndUp [vectorUp _quad, vectorDir _quad vectorMultiply -1];
 
-_vel = velocity _quad;
-_dir = vectorDir _quad;
-_additionalSpeed = 130; // in m/s
+private _vel = velocity _quad;
+private _dir = vectorDir _quad;
+private _additionalSpeed = 130; // in m/s
 _targetVector = [-cos (getDir _quad + 90), sin (getDir _quad + 90), 1 / (tan (_angle - 90))];
 _quad setVelocity (_targetVector vectorMultiply _additionalSpeed);
 _reconVehicleDummy setVectorUp _targetVector;
 
 //VFX
-_bomb1 = "ammo_Missile_Cruise_01" createVehicle [getPos _quad select 0, getPos _quad select 1 ,0];
+private _bomb1 = "ammo_Missile_Cruise_01" createVehicle [getPos _quad select 0, getPos _quad select 1 ,0];
 [_quad] call SCRT_fnc_effect_crashingEffects;
 
 private _crashsiteActual = getPosATL _quad;
-_bomb2 = "ammo_Missile_Cruise_01" createVehicle [(_crashsiteActual  select 0),(_crashsiteActual  select 1),0];
+private _bomb2 = "ammo_Missile_Cruise_01" createVehicle [(_crashsiteActual  select 0),(_crashsiteActual  select 1),0];
 
 private _crater = "CraterLong_02_F" createVehicle _crashsiteActual;
-deletevehicle _reconVehicleDummy;
-deletevehicle _quad;
+deleteVehicle _reconVehicleDummy;
+deleteVehicle _quad;
 
 private _reconVehicle = createVehicle [_reconVehicleClass, [_crashsiteActual select 0, _crashsiteActual select 1, 1], [], 0, "CAN_COLLIDE"];
 _reconVehicle allowDamage false;
@@ -238,12 +231,12 @@ _effectsAndProps pushBack _smokeEffect;
 
 _effectsAndProps pushBack _crater;
 
-Info_2("Crash Location: %1, Aircraft: %2", _crashsiteActual, _reconVehicle);
+Info_2("Crash Location: %1, Aircraft: %2",_crashsiteActual,_reconVehicle);
 
-_groupPilot = createGroup _sideX;
-_pilot = "";
-_pilotPosition = "";
-_bloodSplatter = "";
+private _groupPilot = createGroup _sideX;
+private _pilot = "";
+private _pilotPosition = "";
+private _bloodSplatter = "";
 
 if (typeOf _reconVehicle in (_faction get "vehiclesPlanesTransport")) then { 
     _pilot = [_groupPilot, _pilotClass, _crashsiteActual, [], 0, "NONE"] call A3A_fnc_createUnit;
@@ -289,7 +282,7 @@ sleep 1;
 _reconVehicle allowDamage true;
 _box allowDamage true;
 
-Info_1("Box position: %1", position _box);
+Info_1("Box position: %1",position _box);
 
 private _smokeGrenade = selectRandom allSmokeGrenades; //notife player where box is
 private _smoke = _smokeGrenade createVehicle (getPosATL _box);
@@ -311,7 +304,7 @@ private _radiusX = 1500;
 private _roads = [];
 while {true} do {
 	_roads = (position _box) nearRoads _radiusX;
-	if (count _roads > 0) exitWith {};
+	if (_roads isNotEqualTo []) exitWith {};
 	_radiusX = _radiusX + 25;
 };
 private _roadR = _roads select 0;
@@ -330,12 +323,12 @@ _groups pushBack _cargoVehicleGroup;
 _vehicles pushBack _cargoVehicle;
 
 //
-_cargoGroupSpawnpositon = getPosATL _cargoVehicle;
+private _cargoGroupSpawnpositon = getPosATL _cargoVehicle;
 private _cargoVehicle2 = objNull;
 private _cargoVehicle2driver = "";
 //
 
-_cargoGroupX = [_missionOriginPos, _sideX, _specOpsArray] call A3A_fnc_spawnGroup;
+private _cargoGroupX = [_missionOriginPos, _sideX, _specOpsArray] call A3A_fnc_spawnGroup;
 
 {
     _x assignAsCargo _cargoVehicle; 
@@ -346,7 +339,7 @@ _cargoGroupX = [_missionOriginPos, _sideX, _specOpsArray] call A3A_fnc_spawnGrou
 deleteGroup _cargoGroupX;
 
 //moving to crash site
-_cargoVehicleWp = _cargoVehicleGroup addWaypoint [position _box, 1];
+private _cargoVehicleWp = _cargoVehicleGroup addWaypoint [position _box, 1];
 //_cargoVehicleWp setWaypointType "GETOUT";
 _cargoVehicleWp setWaypointStatements ["true", "if !(local this) exitWith {}; (group this) leaveVehicle (assignedVehicle this)"];
 _cargoVehicleWp setWaypointBehaviour "SAFE";
@@ -397,7 +390,7 @@ if (_searchHeliClass isNotEqualTo []) then {
         };
     } forEach units _heliInfGroup;
     
-    _landPos = [_crashsiteActual, 30, 100, 10, 0, 0.25, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
+    private _landPos = [_crashsiteActual, 30, 100, 10, 0, 0.25, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
     _totalSeats = [typeOf _cargoVehicle, false] call BIS_fnc_crewCount; 
     _heliInfGroupSize = count units _heliInfGroup;
     if(_searchHeliClass in (_faction get "vehiclesHelisLight")) then {
@@ -415,7 +408,7 @@ if (_searchHeliClass isNotEqualTo []) then {
             [_cargoVehicle2, _sideX] call A3A_fnc_AIVEHinit;
             //[_cargoVehicle2,"Cargo Truck"] spawn A3A_fnc_inmuneConvoy;
             _vehicles pushBack _cargoVehicle2;
-            _cargoVehicle2Wp = group driver _cargoVehicle2 addWaypoint [position _box, 1];
+            private _cargoVehicle2Wp = group driver _cargoVehicle2 addWaypoint [position _box, 1];
             //_cargoVehicleWp setWaypointType "GETOUT";
             _cargoVehicleWp setWaypointStatements ["true", "if !(local this) exitWith {}; (group this) leaveVehicle (assignedVehicle this)"];
             _cargoVehicle2Wp setWaypointBehaviour "SAFE";
@@ -423,7 +416,7 @@ if (_searchHeliClass isNotEqualTo []) then {
             _cargoVehicle2driver = driver _cargoVehicle2;
         };
     } else {
-        _heliVehicleGroupWP2 = _heliVehicleGroup  addWaypoint [position _box, 1];
+        private _heliVehicleGroupWP2 = _heliVehicleGroup  addWaypoint [position _box, 1];
         _heliVehicleGroupWP2 setWaypointType "LOITER";
         // _heliVehicleGroupWP2 setWaypointBehaviour "AWARE";
         _heliVehicleGroupWP2 setWaypointBehaviour "SAFE";
@@ -526,13 +519,13 @@ if (!isNil "traderMarker") then { // check if trader is present
 };
 
 if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (alive _cargoVehicle || alive _cargoVehicle2) && (!isNull (driver _cargoVehicle) || !isNull (driver _cargoVehicle2))) then {
-    _allParticipatingUnits = [];
+    private _allParticipatingUnits = [];
 
     {
         _allParticipatingUnits append (units _x);
     } forEach _groups;
 
-    _isEnemyKnowsAboutTeamplayer = false;
+    private _isEnemyKnowsAboutTeamplayer = false;
     {
         private _rebel = _x;
         {
@@ -557,7 +550,7 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
 
     Info("One of Cargo trucks has reached recon vehicle, starting doing some actions...");
 
-    _waypointTimeout = time + 15;
+    private _waypointTimeout = time + 15;
     waitUntil{sleep 1; time > _waypointTimeout };
 
     private _cargoSquad = units _cargoVehicleGroup; 
@@ -565,7 +558,7 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
         moveOut _x;
     } forEach _cargoSquad;
 
-    _cargoTimeout = time + (random [25,30,35]);
+    private _cargoTimeout = time + (random [25,30,35]);
     waitUntil{sleep 1; time > _cargoTimeout };
 
     if(({alive _x} count units _cargoVehicleGroup) > 3 && {alive _cargoVehicle} && _cargoVehicle distance _box < 50) then {
@@ -595,7 +588,7 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
         [_crashPosition, _reconVehicle, _cargoVehicle] spawn {
             params ["_crashPosition", "_reconVehicle", "_cargoVehicle"];
             waitUntil {sleep 1; _cargoVehicle distance _crashPosition > 150};
-            _shell = "Sh_155mm_AMOS" createVehicle position _reconVehicle;
+            private _shell = "Sh_155mm_AMOS" createVehicle position _reconVehicle;
             _shell setVelocity [0,1,-1];
             _reconVehicle setDamage 1;
         };
@@ -606,7 +599,7 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
                 [_crashPosition, _reconVehicle, _cargoVehicle] spawn {
                 params ["_crashPosition", "_reconVehicle", "_cargoVehicle"];
                 waitUntil {sleep 1; _cargoVehicle distance _crashPosition > 150};
-                _shell = "Sh_155mm_AMOS" createVehicle position _reconVehicle;
+                private _shell = "Sh_155mm_AMOS" createVehicle position _reconVehicle;
                 _shell setVelocity [0,1,-1];
                 _reconVehicle setDamage 1;
             };
@@ -620,19 +613,21 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
 
     Info("Departing.");
 
-    if(count waypoints _cargoVehicleGroup > 0) then {
+    if(waypoints _cargoVehicleGroup isNotEqualTo []) then {
         for "_i" from count waypoints _cargoVehicleGroup - 1 to 0 step -1 do {
             deleteWaypoint [_cargoVehicleGroup, _i];
         };
     };
     if (_searchHeliClass isNotEqualTo []) then {
-        if(count waypoints _heliInfGroup  > 0) then {
+        if(waypoints _heliInfGroup isNotEqualTo []) then {
             for "_i" from count waypoints _heliInfGroup  - 1 to 0 step -1 do {
                 deleteWaypoint [_heliInfGroup , _i];
             };
         };
     };
 
+    private _cargoWp2 = [grpNull, -1];
+    private _heliInfWp2 = [grpNull, -1];
     if ((!isNull _cargoVehicle2 || alive _cargoVehicle2) && (_cargoVehicle2 distance2D _reconVehicle < 50)) then {
 
         {
@@ -643,7 +638,7 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
         [_cargoVehicle2driver] join _heliInfGroup;
         _cargoVehicle2driver assignAsDriver _cargoVehicle2;
         if (_searchHeliClass isNotEqualTo []) then {
-            _heliInfWp1 = _heliInfGroup addWaypoint [_cargoVehicle2, 0];
+            private _heliInfWp1 = _heliInfGroup addWaypoint [_cargoVehicle2, 0];
             _heliInfWp1 setWaypointType "GETIN";
             _heliInfWp1 setWaypointBehaviour "SAFE";
 
@@ -658,14 +653,14 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
                     [_x] call A3A_fnc_NATOinit;
                 } forEach units _cargoVehicleGroup;
 
-                _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle2
+                private _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle2
                 _cargoWp1 setWaypointType "GETIN";
                 _cargoWp1 setWaypointBehaviour "SAFE";
 
                 _cargoWp2 = _cargoVehicleGroup addWaypoint [_deliverySite, 1];
                 _cargoWp2 setWaypointType "MOVE";
             } else {
-                _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
+                private _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
                 _cargoWp1 setWaypointType "GETIN";
                 _cargoWp1 setWaypointBehaviour "SAFE";
 
@@ -689,14 +684,14 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
                    [_x] call A3A_fnc_NATOinit;
                 } forEach units _cargoVehicleGroup;
 
-                _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle2 //I don't know why _box is used
+                private _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle2 //I don't know why _box is used
                 _cargoWp1 setWaypointType "GETIN";
                 _cargoWp1 setWaypointBehaviour "SAFE";
 
                 _cargoWp2 = _cargoVehicleGroup addWaypoint [_deliverySite, 1];
                 _cargoWp2 setWaypointType "MOVE";
             } else {
-                _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
+                private _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
                 _cargoWp1 setWaypointType "GETIN";
                 _cargoWp1 setWaypointBehaviour "SAFE";
 
@@ -722,14 +717,14 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
                 [_x] call A3A_fnc_NATOinit;
             } forEach units _heliInfGroup;
 
-            _heliInfWp1 = _heliInfGroup addWaypoint [_box, 0]; //_cargoVehicle
+            private _heliInfWp1 = _heliInfGroup addWaypoint [_box, 0]; //_cargoVehicle
             _heliInfWp1 setWaypointType "GETIN";
             _heliInfWp1 setWaypointBehaviour "SAFE";
 
             _heliInfWp2 = _heliInfGroup addWaypoint [_deliverySite, 1];
             _heliInfWp2 setWaypointType "MOVE"; 
 
-            _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
+            private _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
             _cargoWp1 setWaypointType "GETIN";
             _cargoWp1 setWaypointBehaviour "SAFE";
 
@@ -744,13 +739,13 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
                 _heliInfWp2 setWaypointBehaviour "SAFE";
             };
 
-            if(count waypoints _heliVehicleGroup > 0) then {
+            if(waypoints _heliVehicleGroup isNotEqualTo []) then {
                 for "_i" from count waypoints _heliVehicleGroup - 1 to 0 step -1 do {
                     deleteWaypoint [_heliVehicleGroup, _i];
                 };
             };
 
-            _searchHeliWp1 = _heliVehicleGroup addWaypoint [_deliverySite, 2];
+            private _searchHeliWp1 = _heliVehicleGroup addWaypoint [_deliverySite, 2];
             _searchHeliWp1 setWaypointType "MOVE";
             if(_isEnemyKnowsAboutTeamplayer) then {
                 _searchHeliWp1 setWaypointBehaviour "AWARE";
@@ -758,7 +753,7 @@ if (_cargoVehicle distance _box < 50 || _cargoVehicle2 distance _box < 50 && (al
                 _searchHeliWp1 setWaypointBehaviour "SAFE"; 
             };
         } else {
-            _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
+            private _cargoWp1 = _cargoVehicleGroup addWaypoint [_box, 0]; //_cargoVehicle
             _cargoWp1 setWaypointType "GETIN";
             _cargoWp1 setWaypointBehaviour "SAFE";
 
@@ -891,9 +886,7 @@ switch(true) do
 
 sleep 20;
 
-{
-    deleteVehicle _x;
-} forEach _effectsAndProps;
+deleteVehicle _effectsAndProps;
 
 [_taskId, "LOG", 1200] spawn A3A_fnc_taskDelete;
 [_taskId2, "LOG", 1200] spawn A3A_fnc_taskDelete;

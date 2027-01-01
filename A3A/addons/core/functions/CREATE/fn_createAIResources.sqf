@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 if (!isServer and hasInterface) exitWith{};
 
 params ["_markerX"];
@@ -7,7 +6,7 @@ params ["_markerX"];
 //Not sure if that ever happens, but it reduces redundance
 if(spawner getVariable _markerX == 2) exitWith {};
 
-ServerInfo_1("Spawning Airbase %1", _markerX);
+ServerInfo_1("Spawning Airbase %1",_markerX);
 
 private _civs = [];
 private _soldiers = [];
@@ -26,13 +25,13 @@ private _faction = Faction(_sideX);
 private _isFIA = random 10 > (tierWar + difficultyCoef) and {!(_frontierX)};
 
 if (_frontierX) then {
-	_roads = _positionX nearRoads _size;
-	if (count _roads != 0) then
+	private _roads = _positionX nearRoads _size;
+	if (_roads isNotEqualTo []) then
 	{
 		private _dist = 0;
 		private _road = objNull;
 		{if ((position _x) distance _positionX > _dist) then {_road = _x;_dist = position _x distance _positionX}} forEach _roads;
-		private _roadscon = roadsConnectedto _road;
+		private _roadscon = roadsConnectedTo _road;
 		private _roadcon = objNull;
 		{if ((position _x) distance _positionX > _dist) then {_roadcon = _x}} forEach _roadscon;
 		private _dirveh = [_roadcon, _road] call BIS_fnc_DirTo;
@@ -89,7 +88,6 @@ if (_additionalGarrison isNotEqualTo []) then {
 		private _groupTypes = _additionalGarrison select _i;
 		private _group = [_positionX, _sideX, _groupTypes, false, true] call A3A_fnc_spawnGroup;
 		if !(isNull _group) then {
-			sleep 1;
 			[_group, "Patrol_Area", 25, 150, 300, false, [], false] call A3A_fnc_patrolLoop;
 			_groups pushBack _group;
 			{[_x] call A3A_fnc_NATOinit; _soldiers pushBack _x} forEach units _group;
@@ -108,6 +106,11 @@ if (_radiusX < ([_markerX] call A3A_fnc_garrisonSize)) then {
 	//No patrol if patrol area overlaps with an enemy site
 	_patrol = ((markersX findIf {(getMarkerPos _x inArea _mrk) && {sidesX getVariable [_x, sideUnknown] != _sideX}}) == -1);
 };
+
+([_markerX, _sideX, _garrison, _size] call A3A_fnc_createZoneGarrison) params ["_garrisonGroups", "_garrisonSoldiers"];
+_groups append _garrisonGroups;
+_soldiers append _garrisonSoldiers;
+
 if (_patrol) then {
 	[_markerX, _positionX, _sideX, _faction, 4] call SCRT_fnc_location_createPatrols;
 };
@@ -141,7 +144,7 @@ if (_spawnParameter isEqualType []) then {
 			_faction get "vehiclesMilitiaTrucks"
 		};
 		_types = _types select { _x in FactionGet(all,"vehiclesCargoTrucks") };
-		if (count _types == 0) then { _types = (_faction get "vehiclesCargoTrucks") } else { _types }; // failsafe didn't work?
+		if (_types isEqualTo []) then { _types = (_faction get "vehiclesCargoTrucks") } else { _types }; // failsafe didn't work?
 		selectRandom _types;
 	};
 	isNil {
@@ -150,45 +153,11 @@ if (_spawnParameter isEqualType []) then {
 	};
 	_vehiclesX pushBack _veh;
 	[_veh, _sideX] call A3A_fnc_AIVEHinit;
-	sleep 1;
 };
 
 { _x setVariable ["originalPos", getPos _x] } forEach _vehiclesX;
 
-private _array = [];
-private _subArray = [];
-private _countX = 0;
-_radiusX = _radiusX -1;
-while {_countX <= _radiusX} do {
-	_array pushBack (_garrison select [_countX,7]);
-	_countX = _countX + 8;
-};
-
-for "_i" from 0 to (count _array - 1) do {
-	_groupX = if (_i == 0) then {
-		[_positionX,_sideX, (_array select _i),true, false] call A3A_fnc_spawnGroup;
-	} else {
-		private _spawnPosition = [_positionX, 10, 50, 5, 0, -1, 0] call A3A_fnc_getSafePos;
-		[_spawnPosition, _sideX, (_array select _i), false, true] call A3A_fnc_spawnGroup
-	};
-	_groups pushBack _groupX;
-
-	{
-		[_x, _markerX] call A3A_fnc_NATOinit;
-		_soldiers pushBack _x;
-	} forEach units _groupX;
-
-	if (_i == 0) then {
-		private _garrisonGroup = [_groupX, getMarkerPos _markerX, _size] call A3A_fnc_patrolGroupGarrison;
-		if (count _garrisonGroup > 0) then {
-			_groups append _garrisonGroup;
-		};
-	} else {
-		[_groupX, "Patrol_Defend", 0, 100, -1, true, _positionX, false] call A3A_fnc_patrolLoop;
-	};
-};
-
-["locationSpawned", [_markerX, "Resource", true]] call EFUNC(Events,triggerEvent);
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "Resource", true]] call FUNCMAIN(triggerLocalEvent);
 
 waitUntil {sleep 1; (spawner getVariable _markerX == 2)};
 
@@ -197,15 +166,18 @@ _spawnsUsed call A3A_fnc_freeSpawnPositions;
 deleteMarker _mrk;
 
 { if (alive _x) then { deleteVehicle _x } } forEach _soldiers;
-{ deleteVehicle _x } forEach _civs;
-{ deleteVehicle _x } forEach _dogs;
+deleteVehicle _civs;
+deleteVehicle _dogs;
 { deleteGroup _x } forEach _groups;
 
 {
 	// delete all vehicles that haven't been captured
 	if (_x getVariable ["ownerSide", _sideX] == _sideX) then {
-		if (_x distance2d (_x getVariable "originalPos") < 100) then { deleteVehicle _x }
+		if (_x distance2D (_x getVariable "originalPos") < 100) then { deleteVehicle _x }
 		else { if !(_x isKindOf "StaticWeapon") then { [_x] spawn A3A_fnc_VEHdespawner } };
 	};
 } forEach _vehiclesX;
-["locationSpawned", [_markerX, "Resource", false]] call EFUNC(Events,triggerEvent);
+
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "Resource", false]] call FUNCMAIN(triggerLocalEvent);
+
+nil;

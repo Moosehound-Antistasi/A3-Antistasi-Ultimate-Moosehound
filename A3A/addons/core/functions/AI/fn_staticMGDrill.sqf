@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 private ["_gunner","_helperX"];
 private _isMortar = false;
 {if (_x getVariable ["typeOfSoldier",""] == "StaticGunner") then {_gunner = _x} else {_helperX = _x}} forEach _this;
@@ -10,20 +9,20 @@ private _veh = objNull;
 private _sideX = side _groupX;
 private _faction = Faction(_sideX);
 private _typeVehX = selectRandom (if !(_isMortar) then { _faction get "staticMGs" } else { _faction get "staticMortars" });
-private _backpckG = backPack _gunner;
+private _backpckG = backpack _gunner;
 private _backpckA = backpack _helperX;
 while {(alive _gunner)} do
 	{
 	if (!(alive _helperX) and !(_mounted)) exitWith {};
 	if (!(isNull _veh) and !(alive _veh)) exitWith {};
-	_objectivesX = _groupX getVariable ["objectivesX",[]];
-	_enemyX = objNull;
-	if (!(_objectivesX isEqualTo []) and (((_objectivesX select 0) select 4) distance _gunner > 150))  then
+	private _objectivesX = _groupX getVariable ["objectivesX",[]];
+	private _enemyX = objNull;
+	if (_objectivesX isNotEqualTo [] and (((_objectivesX select 0) select 4) distance _gunner > 150))  then
 		{
 		if !(_isMortar) then
 			{
 			{
-			_eny = _x select 4;
+			private _eny = _x select 4;
 			if !(_eny isKindOf "Tank") then
 				{
 				if  (([objNull, "VIEW"] checkVisibility [eyePos _eny, eyePos _gunner]) > 0) then
@@ -92,7 +91,7 @@ while {(alive _gunner)} do
 					{
 					[_gunner] orderGetIn false;
 					[_gunner] allowGetIn false;
-					waitUntil {sleep 1; (vehicle _gunner == _gunner) or !(alive _gunner)};
+					waitUntil {sleep 1; (isNull objectParent _gunner) or !(alive _gunner)};
 					if (alive _gunner) then
 						{
 						_mounted = false;
@@ -134,7 +133,7 @@ if (alive _gunner) then
 	[_gunner] allowGetIn false;
 	moveOut _gunner;
 	_gunner setVariable ["maneuvering",false];
-	_flankers = _groupX getVariable ["flankers",[]];
+	private _flankers = _groupX getVariable ["flankers",[]];
 	_flankers pushBack _gunner;
 	_groupX setVariable ["flankers",_flankers];
 	_gunner call A3A_fnc_recallGroup;
@@ -142,7 +141,7 @@ if (alive _gunner) then
 if (alive _helperX) then
 	{
 	_helperX setVariable ["maneuvering",false];
-	_flankers = _groupX getVariable ["flankers",[]];
+	private _flankers = _groupX getVariable ["flankers",[]];
 	_flankers pushBack _helperX;
 	_groupX setVariable ["flankers",_flankers];
 	_helperX call A3A_fnc_recallGroup;

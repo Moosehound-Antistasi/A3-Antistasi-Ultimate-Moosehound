@@ -14,7 +14,7 @@ if !(alive _vehicle) exitWith {
 };
 
 private _crew = crew _vehicle;
-if !(_crew isEqualTo []) exitWith {
+if (_crew isNotEqualTo []) exitWith {
     [localize "STR_unflip_fail_header", localize "STR_unflip_fail_veh_occupied"] call SCRT_fnc_misc_deniedHint;
 };
 
@@ -53,7 +53,6 @@ if (([_vx,_vy] findIf {_x > 80 || _x < -80}) != -1) then {
         _unflippableVehicle setPosATL [(getPosATL _unflippableVehicle) select 0, (getPosATL _unflippableVehicle) select 1, 0];
         sleep 1;
         _unflippableVehicle allowDamage true;
-        terminate _thisScript;
 	};
 };
 

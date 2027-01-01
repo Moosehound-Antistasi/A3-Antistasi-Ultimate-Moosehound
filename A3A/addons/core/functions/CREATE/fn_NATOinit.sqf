@@ -10,12 +10,11 @@
 
 params ["_unit", ["_marker", ""], "_isSpawner", "_resPool"];
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 //TODO we may want to rename that file to AIinit or something
 if ((isNil "_unit") || (isNull _unit)) exitWith
 {
-    Error_1("Bad init parameter: %1", _this);
+    Error_1("Bad init parameter: %1",_this);
 };
 
 private _type = _unit getVariable "unitType";
@@ -26,7 +25,7 @@ private _faction = Faction(_side);
 _unit setVariable ["originalSide", _side];          // used for delete handler, which is local
 
 if (isNil "_type") then {
-    Warning_2("Unit does not have a type assigned: %1, vehicle: %2", typeOf _unit, typeOf vehicle _unit);
+    Warning_2("Unit does not have a type assigned: %1, vehicle: %2",typeOf _unit,typeOf vehicle _unit);
     _type = typeOf _unit;
 };
 
@@ -66,7 +65,7 @@ else
         // Assumes that they'll get out if the crew are murdered.
         _unit setVariable ["spawner", false];            // local-only, use to distinguish when spawner status is removed
         _unit addEventHandler ["GetOutMan", {
-            _unit = _this select 0;
+            params["_unit"];
             if (!isNil {_unit getVariable "spawner"}) then {
                 _unit setVariable ["spawner",true,true];
             };
@@ -92,7 +91,6 @@ _unit addEventHandler ["Deleted", A3A_fnc_enemyUnitDeletedEH];
 
 
 //Calculates the skill of the given unit
-//private _skill = (0.15 * skillMult) + (0.04 * difficultyCoef) + (0.02 * tierWar);
 private _skill = (0.1 * A3A_enemySkillMul) + (0.07 * (1 max A3A_activePlayerCount^0.5)) + (0.01 * tierWar);
 private _regularFaces = nil;
 private _regularVoices = nil;
@@ -153,14 +151,21 @@ switch (true) do {
 };
 [_unit, createHashMapFromArray [["face", _face], ["speaker", _voice], ["pitch", (random [0.9, 1, 1.1])]]] call A3A_fnc_setIdentity;
 _unit setSkill _skill;
-if (!isNil "_insignia" && {_insignia isNotEqualTo ""}) then {
+
+private _hiddenSelections = getArray (configFile >> "CfgVehicles" >> (uniform _unit) >> "hiddenSelections");
+if (
+    _hiddenSelections isNotEqualTo [] && 
+    {"insignia" in _hiddenSelections} && 
+    {!isNil "_insignia"} && 
+    {_insignia isNotEqualTo ""}
+) then {
    [_unit, _insignia] call BIS_fnc_setUnitInsignia;
 };
 
 //Adjusts squadleaders with improved skill
 if (_type in FactionGet(all,"SquadLeaders")) then {
-    _unit setskill ["courage",_skill + 0.2];
-    _unit setskill ["commanding",_skill + 0.2];
+    _unit setSkill ["courage",_skill + 0.2];
+    _unit setSkill ["commanding",_skill + 0.2];
 
     [_unit, 10] call SCRT_fnc_common_addRandomMoneyMagazine;
     [_unit, _type, _isRival] call SCRT_fnc_common_selectAndApplyLeaderIntel;
@@ -238,7 +243,7 @@ if (sunOrMoon < 1) then { // Night time conditions
         private _lamps = _weaponItems arrayIntersect allLightAttachments;
         if (_lamps isEqualTo []) then {
             private _compatibleLamps = (compatibleItems (primaryWeapon _unit)) arrayIntersect allLightAttachments;
-            if !(_compatibleLamps isEqualTo []) then {
+            if (_compatibleLamps isNotEqualTo []) then {
                 _lamp = selectRandom _compatibleLamps;
                 _unit addPrimaryWeaponItem _lamp;
                 _unit assignItem _lamp;
@@ -250,8 +255,8 @@ if (sunOrMoon < 1) then { // Night time conditions
             _unit enableGunLights "AUTO";
         };
         // Reduce their magical night-time spotting powers
-        _unit setskill ["spotDistance", _skill * 0.7];
-        _unit setskill ["spotTime", _skill * 0.5];
+        _unit setSkill ["spotDistance", _skill * 0.7];
+        _unit setSkill ["spotTime", _skill * 0.5];
     };
 } else { // Day time conditions
     if (_unitPrefix isNotEqualTo "SF" && {_unitPrefix isNotEqualTo "elite"}) then { // Regular units
@@ -264,7 +269,7 @@ if (sunOrMoon < 1) then { // Night time conditions
         };
     } else { // Elite units handling
         private _arr = (allNVGs arrayIntersect (items _unit));
-        if (count _arr > 0) then {
+        if (_arr isNotEqualTo []) then {
             _hmd = _arr select 0;
             _unit removeItem _hmd;
         };
@@ -279,4 +284,7 @@ if (_unit == gunner objectParent _unit or {(secondaryWeapon _unit) in allAA}) th
         if (!isNull driver _x) then { _unit reveal [_x, 1.5] };
     } forEach (_unit nearEntities ["Air", distanceSPWN*1]);
 };
-["AIInit", [_unit, _side, _marker, _unit getVariable "spawner"]] call EFUNC(Events,triggerEvent);
+
+[CBA_EVENT_SERVER_INIT_AI_UNIT, [_unit, _side, _marker, _unit getVariable "spawner"]] call FUNCMAIN(triggerServerEvent);
+
+nil;

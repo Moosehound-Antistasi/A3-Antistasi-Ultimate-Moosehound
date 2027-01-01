@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params ["_unit", "_injurer"];
 
 private _bleedOutTime = if (surfaceIsWater (position _unit)) then {time + 60} else {time + 300};
@@ -7,8 +6,7 @@ private _playerNear = false;
 private _group = group _unit;
 private _side = side _unit;
 
-// This is... quite weird
-if ({if ((isPlayer _x) and {_x distance _unit < distanceSPWN2}) exitWith {1}} count allUnits != 0) then
+if (allPlayers findIf { _x distance _unit < distanceSPWN2 } != -1) then
 {
 	_playerNear = true;
 	[_unit,"heal"] remoteExec ["A3A_fnc_flagaction",0,_unit];
@@ -31,9 +29,6 @@ while { (alive _unit) && (time < _bleedOutTime) && (_unit getVariable ["incapaci
 	private _helped = _unit getVariable ["helped",objNull];
 	if (isNull _helped and _nextRequest < time) then {
 		_helper = [_unit] call A3A_fnc_askHelp;
-		if (AIrevivesOutsideSquad isNotEqualTo -1 && {isNull _helper}) then {
-			_helper = [_unit] call A3A_fnc_askAnyoneHelp; //in case there is no helper found in _units group
-		};
 		_nextRequest = time + (2 + (_unit getVariable ["helpFailed", 0]))^2;
 	};
 	sleep 3;
@@ -62,7 +57,7 @@ if (time >= _bleedOutTime) exitWith
 		{
 			[2,_injurer] call A3A_fnc_addScorePlayer;
 		};
-		[-1,1,getPos _unit] remoteExec ["A3A_fnc_citySupportChange",2];
+		[0,1,getPos _unit] remoteExec ["A3A_fnc_citySupportChange",2];
 	};
     _unit setDamage 1;
 };

@@ -1,21 +1,20 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
 params ["_marker"];
 
 //Mission: Seize Hideout Cache
 if (!isServer and hasInterface) exitWith {};
 
-Info_1("Seize Hideout task initialization started, marker: %1.", _marker);
+Info_1("Seize Hideout task initialization started, marker: %1.",_marker);
 
 private _vehicles = [];
 private _groups = [];
 
 (90 call SCRT_fnc_misc_getTimeLimit) params ["_dateLimitNum", "_displayTime"];
 
-private _isDifficult = if (random 10 < tierWar) then {true} else {false};
+private _isDifficult = random 10 < tierWar;
 
-Info_1("Is difficult: %1.", str _isDifficult);
+Info_1("Is difficult: %1.",str _isDifficult);
 
 private _positionX = getMarkerPos _marker;
 
@@ -36,7 +35,7 @@ private _radGrad = [_hideoutPosition, 0] call BIS_fnc_terrainGradAngle;
 private _outOfBounds = _hideoutPosition findIf { (_x < 0) || {_x > worldSize}} != -1;
 
 private _enemyBases = (airportsX + milbases + outposts + seaports + factories + resourcesX) select {sidesX getVariable [_x, sideUnknown] != teamPlayer};
-private _isTooCloseToOutposts = _enemyBases findIf { _hideoutPosition distance2d (getMarkerPos _x) < 500 || _hideoutPosition inArea _x } != -1;
+private _isTooCloseToOutposts = _enemyBases findIf { _hideoutPosition distance2D (getMarkerPos _x) < 500 || _hideoutPosition inArea _x } != -1;
 
 //mitigation of negative terrain gradient
 if(!(_radGrad > -0.25 && _radGrad < 0.25) || {isOnRoad _hideoutPosition || {surfaceIsWater _hideoutPosition || {_outOfBounds || {_isTooCloseToOutposts}}}}) then {
@@ -55,7 +54,7 @@ if(!(_radGrad > -0.25 && _radGrad < 0.25) || {isOnRoad _hideoutPosition || {surf
         ] call BIS_fnc_findSafePos;
         _radGrad = [_hideoutPosition, 0] call BIS_fnc_terrainGradAngle;
         _outOfBounds = _hideoutPosition findIf { (_x < 0) || {_x > worldSize}} != -1;
-        _isTooCloseToOutposts = _enemyBases findIf { _hideoutPosition distance2d (getMarkerPos _x) < 300 || _hideoutPosition inArea _x } != -1;
+        _isTooCloseToOutposts = _enemyBases findIf { _hideoutPosition distance2D (getMarkerPos _x) < 300 || _hideoutPosition inArea _x } != -1;
         if ((_radGrad > -0.25 && _radGrad < 0.25) && {!(isOnRoad _hideoutPosition) && {!(surfaceIsWater _hideoutPosition) && {!_outOfBounds && {!_isTooCloseToOutposts}}}}) exitWith {};
         _radiusX = _radiusX + 5;
     };
@@ -190,7 +189,7 @@ if (dateToNumber date < _dateLimitNum) then {
     _vehicles append [_truck, _lootContainer];
 
     if (_isDifficult) then {
-        _truckPosition = position _truck;
+        private _truckPosition = position _truck;
         private _prizeClass = selectRandom ((A3A_faction_riv get "vehiclesRivalsLightArmed") + (A3A_faction_riv get "vehiclesRivalsCars") + (A3A_faction_riv get "vehiclesRivalsAPCs") + (A3A_faction_riv get "vehiclesRivalsTanks") + (A3A_faction_riv get "vehiclesRivalsHelis"));
         private _vehiclePosAndDir = [_truckPosition, _prizeClass, 50, true] call SCRT_fnc_common_findSafePositionForVehicle; 
         private _prizeVehicle = createVehicle [_prizeClass, (_vehiclePosAndDir select 0), [], 0 , "CAN_COLLIDE"];
@@ -199,7 +198,7 @@ if (dateToNumber date < _dateLimitNum) then {
         _vehicles append [_prizeVehicle];
     };
 
-    Info_1("Loot container on %1 position.", str (position _lootContainer));
+    Info_1("Loot container on %1 position.",str (position _lootContainer));
 
     {
         [_x,false] remoteExec ["setCaptive",0,_x];
@@ -282,12 +281,12 @@ if (dateToNumber date < _dateLimitNum) then {
 
     [_patrolVehGroup, _hideoutPosition, 250] call bis_fnc_taskPatrol;
 
-    _nul = [_hideoutPosition, _lootContainer, _isDifficult] spawn {
+    [_hideoutPosition, _lootContainer, _isDifficult] spawn {
         params ["_hideoutPosition", "_lootContainer", "_isDifficult"];
 
         sleep (random [120, 240, 360]);
 
-        private _chance = if (_isDifficult) then {30} else {15};
+        private _chance = [15, 30] select (_isDifficult);
         if ((random 100) > _chance && {!isNil "_lootContainer" && {alive _lootContainer && {!(_lootContainer inArea [getMarkerPos respawnTeamPlayer, 50, 50, 0, false])}}}) then {
             private _event = selectRandom [200, 300];
 
@@ -300,8 +299,6 @@ if (dateToNumber date < _dateLimitNum) then {
                 };
             };
         }; 
-
-        terminate _thisScript;
     };
 
     sleep 5; 

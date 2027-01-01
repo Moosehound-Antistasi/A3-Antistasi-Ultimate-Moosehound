@@ -9,7 +9,7 @@ private _pos2 = _LeaderX getPos [_dist,_ang - 45];
 
 {
 	_x setVariable ["maneuvering",true];
-	private _pos = if (floor (_forEachIndex/2) == (_forEachIndex / 2)) then {_pos1} else {_pos2};
+	private _pos = [_pos2, _pos1] select (floor (_forEachIndex/2) == (_forEachIndex / 2));
 	_x doMove _pos;
 	[_x,_nearX,_pos] spawn {
 		params ["_unit", "_nearX", "_pos"];
@@ -21,8 +21,9 @@ private _pos2 = _LeaderX getPos [_dist,_ang - 45];
 		};
 	};
 } forEach _unitsX;
-_timeOut = time + 60;
 
-waitUntil {sleep 5; !([_nearX] call A3A_fnc_canFight) or (time > _timeOut)};
+waitUntil[{
+    !([_nearX] call A3A_fnc_canFight)
+}, 60, 5];
 
 {_x call A3A_fnc_recallGroup} forEach _unitsX;

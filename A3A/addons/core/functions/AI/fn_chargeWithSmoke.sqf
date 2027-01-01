@@ -1,7 +1,7 @@
 params ["_unit", "_helped", "_enemy"];
 
 if !(_unit call A3A_fnc_canFight) exitWith {false};
-if (vehicle _unit != _unit) exitWith {false};
+if (!isNull objectParent _unit) exitWith {false};
 
 if (time < _unit getVariable ["smokeUsed",time - 1]) exitWith {false};
 _unit setVariable ["smokeUsed",time + 60];
@@ -17,7 +17,7 @@ if (_smokeMags isNotEqualTo []) then
         // Is eyePos _helped really the best thing to use here? 
         if (behaviour _unit == "COMBAT" or isPlayer _helped or {([objNull, "VIEW"] checkVisibility [eyePos _enemy, eyePos _helped]) > 0}) then
         {
-            _muzzle = A3A_smokeMuzzleHM get selectRandom _smokeMags;
+            private _muzzle = A3A_smokeMuzzleHM get selectRandom _smokeMags;
             _unit disableAI "PATH";
             _unit doWatch getPosATL _enemy;				// required for non-visible enemies
             _unit doTarget _enemy;						// less glitchy if enemy is visible

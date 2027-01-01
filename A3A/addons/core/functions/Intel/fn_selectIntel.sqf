@@ -37,7 +37,6 @@ params ["_intelType", "_side"];
 *       _text : STRING : The text of the selected intel
 */
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 if(isNil "_intelType") exitWith
 {
     Error("No intel type given!");
@@ -139,8 +138,8 @@ if (_text isEqualTo "") then {
         };
         case (_intelType isEqualTo "Small"): {
             _intelContent = [
-                selectRandomWeighted [TIME_LEFT, 0.2, REVEAL_ZONE_SMALL, 0.2, DEF_RESOURCES, 0.2, DECRYPTION_KEY, 0.2, CONVOY, 0.2, RIVALS, 0.1],
-                selectRandomWeighted [TIME_LEFT, 0.23, REVEAL_ZONE_SMALL, 0.2, DEF_RESOURCES, 0.23, DECRYPTION_KEY, 0.23, CONVOY, 0.21]
+                selectRandomWeighted [TIME_LEFT, 0.23, REVEAL_ZONE_SMALL, 0.2, DEF_RESOURCES, 0.23, DECRYPTION_KEY, 0.23, CONVOY, 0.21],
+                selectRandomWeighted [TIME_LEFT, 0.2, REVEAL_ZONE_SMALL, 0.2, DEF_RESOURCES, 0.2, DECRYPTION_KEY, 0.2, CONVOY, 0.2, RIVALS, 0.1]
             ] select (areRivalsEnabled && {areRivalsDiscovered && {!areRivalsDefeated}});
             
             switch (_intelContent) do
@@ -287,7 +286,7 @@ if (_text isEqualTo "") then {
                             [[_site, _base, "", "legacy", -1, true],"A3A_fnc_convoy"] call A3A_fnc_scheduler;
                         };
                     } else {
-                        _worldName = [] call SCRT_fnc_misc_getWorldName;
+                        private _worldName = [] call SCRT_fnc_misc_getWorldName;
                         _text = format [localize "STR_intel_convoy_route_outdated", _worldName];
                         private _money = (round (random 10)) * 100;
                         [0, _money] remoteExec ["A3A_fnc_resourcesFIA",2];    

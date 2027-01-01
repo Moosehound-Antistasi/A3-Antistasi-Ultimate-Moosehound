@@ -1,6 +1,5 @@
 #include "Constants.inc"
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 Info("Police vs Invaders Event Init.");
 
@@ -13,6 +12,12 @@ if (isNil "_player") exitWith {
     Error("No players found, aborting.");
     isEventInProgress = false;
     publicVariableServer "isEventInProgress";
+};
+
+if (gameMode in [2, 3]) exitWith {
+	Info("Reb vs Occ/Reb vs Occ and Inv detected, aborting.");
+	isEventInProgress = false;
+	publicVariableServer "isEventInProgress";
 };
 
 private _cities = citiesX select {sidesX getVariable [_x, sideUnknown] != teamPlayer && {spawner getVariable _x != 2} && {!(_x in destroyedSites)}};
@@ -41,7 +46,7 @@ private _fnc_spawnPoliceForces = {
         while {!_foundRoad && _radius <= 300} do {
             private _nearRoads = _basePos nearRoads _radius;
 
-            if (count _nearRoads > 0) then {
+            if (_nearRoads isNotEqualTo []) then {
                 _road = selectRandom _nearRoads;
                 _foundRoad = true;
             } else {
@@ -54,20 +59,14 @@ private _fnc_spawnPoliceForces = {
             getPosATL _road
         } else {
             // Create position near base if no roads found
-            _basePos getPos [random 150, random 360]
-        };
-        
-        // Use random position if no roads found
-        if (isNull _road) then {
-            _road = _basePos getPos [random 150, random 360];
-            _road setPosATL [getPosATL _road#0, getPosATL _road#1, 0]; // Reset height to 0
+            (_basePos getPos [random 150, random 360]) vectorMultiply [1,1,0]
         };
         
         // Proper spawnVehicle call
         private _vehicleType = selectRandom _vehicleTypes;
         private _vehData = [_spawnPos, random 360, _vehicleType, _side] call A3A_fnc_spawnVehicle;
         private _vehicle = _vehData select 0;
-        _crewGroup = _vehData select 2;
+        private _crewGroup = _vehData select 2;
         [_vehicle, _side] call A3A_fnc_AIVEHinit;
         [_vehicle, ["BeaconsStart", 1]] remoteExecCall ["animate", 0, _vehicle];
         private _typeCargoGroup = [_vehicleType, Occupants] call A3A_fnc_cargoSeats;
@@ -103,7 +102,7 @@ private _fnc_spawnForces = {
         while {!_foundRoad && _radius <= 300} do {
             private _nearRoads = _basePos nearRoads _radius;
 
-            if (count _nearRoads > 0) then {
+            if (_nearRoads isNotEqualTo []) then {
                 _road = selectRandom _nearRoads;
                 _foundRoad = true;
             } else {
@@ -116,20 +115,14 @@ private _fnc_spawnForces = {
             getPosATL _road
         } else {
             // Create position near base if no roads found
-            _basePos getPos [random 150, random 360]
-        };
-        
-        // Use random position if no roads found
-        if (isNull _road) then {
-            _road = _basePos getPos [random 150, random 360];
-            _road setPosATL [getPosATL _road#0, getPosATL _road#1, 0]; // Reset height to 0
+            (_basePos getPos [random 150, random 360]) vectorMultiply [1,1,0]
         };
         
         // Proper spawnVehicle call
         private _vehicleType = selectRandom _vehicleTypes;
         private _vehData = [_spawnPos, random 360, _vehicleType, Rivals] call A3A_fnc_RivalsSpawnVehicle;
         private _vehicle = _vehData select 0;
-        _crewGroup = _vehData select 2;
+        private _crewGroup = _vehData select 2;
         [_vehicle, Rivals] call A3A_fnc_AIVEHinit;
         private _group = [_spawnPos, Rivals, _unitGroupType, true] call A3A_fnc_RivalsSpawnGroup;
 

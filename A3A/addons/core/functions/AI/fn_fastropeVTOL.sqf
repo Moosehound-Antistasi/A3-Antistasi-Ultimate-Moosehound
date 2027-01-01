@@ -1,13 +1,10 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 
-params ["_veh", "_groupX", "_positionX", "_posOrigin", "_heli"];
+params ["_veh", "_groupX", "_positionX", "_posOrigin", "_heli", ["_landPos", []], ["_reinf", false]];
 
 private _vehType = typeOf _veh;
 
 _veh setVehicleRadar 1;
-
-private _reinf = if (count _this > 5) then {_this select 5} else {false};
 
 private _xRef = 2;
 private _yRef = 1;
@@ -74,7 +71,7 @@ while {_interval < 0.7777} do
     if(_angleDiff < -_angleStep) then {_angleDiff = -_angleStep;};
 
     //Calculating the height and back value needed
-    _backFactor = -tan (_angleDiff);
+    private _backFactor = -tan (_angleDiff);
     _vectorUp = _vectorUp vectorAdd (_vectorDir vectorMultiply _backFactor);
 
     _heightDiff = (sin (_angleIs + _angleDiff)) - (_vectorDir select 2);
@@ -120,7 +117,7 @@ _driver action ["VectoringUp", _veh];
 _driver action ["VectoringUp", _veh];
 if (alive _veh && canMove _veh) then
 {
-    [_veh] call A3A_fnc_smokeCoverAuto;
+    // [_veh] call A3A_fnc_smokeCoverAuto;
     
     {
         if (!alive _x) then { continue };
@@ -150,7 +147,7 @@ if (alive _veh && canMove _veh) then
             
             private _driver = driver _veh;
             
-            while {((getposATL _unit select 2) > 1) and (canMove _veh) and (abs speed _veh < 10)} do
+            while {((getPosATL _unit select 2) > 1) and (canMove _veh) and (abs speed _veh < 10)} do
             {
                 _unit attachTo [_veh, [2,1,_d]];
                 _d = _d - 0.35;
@@ -173,7 +170,7 @@ _driver action ["VTOLVectoringCancel", _veh];
 _driver enableAI "MOVE";
 _driver enableAI "PATH";
 
-waitUntil {sleep 1; (not alive _veh) or ((count assignedCargo _veh == 0) and (([_veh] call A3A_fnc_countAttachedObjects) == 0))};
+waitUntil {sleep 1; (not alive _veh) or ((assignedCargo _veh isEqualTo []) and (([_veh] call A3A_fnc_countAttachedObjects) == 0))};
 
 sleep 3;
 
@@ -207,5 +204,5 @@ private _wp3 = _heli addWaypoint [_posOrigin, 1];
 _wp3 setWaypointType "MOVE";
 _wp3 setWaypointSpeed "NORMAL";
 _wp3 setWaypointBehaviour "CARELESS";
-_wp3 setWaypointStatements ["true", "if !(local this) exitWith {}; deleteVehicle (vehicle this); {deleteVehicle _x} forEach thisList"];
+_wp3 setWaypointStatements ["true", "if !(local this) exitWith {}; deleteVehicle (vehicle this); deleteVehicle thisList"];
 {_x setBehaviour "CARELESS";} forEach units _heli;

@@ -32,8 +32,7 @@ assigned items = [map, gps/uav term, radio, compass, watch, nvg]
 */
 
 #include "..\..\script_component.hpp"
-#include "\A3\Ui_f\hpp\defineResinclDesign.inc"
-FIX_LINE_NUMBERS()
+#include "\a3\ui_f\hpp\defineresincldesign.inc"
 
 params ["_unit", "_recruitType", ["_forceClass", ""]];
 
@@ -89,7 +88,7 @@ private _fnc_addVest = {
 
     private _vest = selectRandomWeighted (A3A_rebelGear get "ArmoredVests");
     if (_vest == "") then { _vest = selectRandomWeighted (A3A_rebelGear get "CivilianVests") };
-    _unit addVest _vest;
+    if (_vest isNotEqualTo "") then { _unit addVest _vest };
 };
 
 private _fnc_addBackpack = {
@@ -148,7 +147,7 @@ private _fnc_addPrimary = {
     };
     
     if (isNil "_weaponType" || {_weaponType isEqualTo []}) exitWith {};
-    private _hasMags = !(_weaponType in keys A3A_rebelGear) && {[_unit, _weaponType] call _fnc_hasMags};
+    private _hasMags = !(_weaponType in A3A_rebelGear) && {[_unit, _weaponType] call _fnc_hasMags};
     [_unit, _weaponType, [_totalMagWeight, 0] select (_hasMags)] call A3A_fnc_randomWeapon;
 };
 
@@ -157,7 +156,9 @@ private _fnc_addSecondary = {
 
     if !((_typeTag in ["LAT", "AT", "AA"]) || (_typeTag == "Rifleman" && {random 20 < tierWar})) exitWith {}; 
     
-    private _weapon = if (isNil "_overrideClass") then {
+    private _weapon = if !(isNil "_overrideClass") then {
+        _overrideClass;
+    } else {
         private _rLaunchers = A3A_rebelGear get "RocketLaunchers";
         private _dLaunchers = _rLaunchers arrayIntersect AllDisposable;
         private _mLaunchersAT = A3A_rebelGear get "MissileLaunchersAT";
@@ -170,10 +171,8 @@ private _fnc_addSecondary = {
             ["AA", _mLaunchersAA]
         ];
         
-        if (_launcherPool get _typeTag isEqualTo []) exitWith {};
-        selectRandomWeighted (_launcherPool get _typeTag);
-    } else {
-        _overrideClass;
+        if (_launcherPool get _typeTag isEqualTo []) exitWith {[]};
+        selectRandomWeighted(_launcherPool get _typeTag);
     };
 
     if (isNil "_weapon" || {_weapon isEqualTo []}) exitWith {};
@@ -187,7 +186,7 @@ private _fnc_addHandgun = {
     private _weaponType = if !(isNil "_overrideClass") then { _overrideClass } else { "Handguns" };
     
     if (isNil "_weaponType" || {_weaponType isEqualTo []}) exitWith {};
-    private _hasMags = !(_weaponType in keys A3A_rebelGear) && {[_unit, _weaponType] call _fnc_hasMags};
+    private _hasMags = !(_weaponType in A3A_rebelGear) && {[_unit, _weaponType] call _fnc_hasMags};
     [_unit, _weaponType, [10, 0] select (_hasMags)] call A3A_fnc_randomWeapon;
 };
 
@@ -207,7 +206,7 @@ private _fnc_addAssignedItems = {
         _unit call _fnc_addRadio;
         {
             private _item = selectRandom _x;
-            if (!isNil {"_item"}) then { _unit linkItem _item };
+            if (!isNil "_item") then { _unit linkItem _item };
         } forEach [unlockedMaps, unlockedCompasses, unlockedWatches]; // should be populated even with no unlocks; GPS not included due to potential of including UAV terminals
     } else {
         { if (!isNil "_x") then { _unit linkItem _x } } forEach (_overrideClass);
@@ -300,7 +299,7 @@ private _fnc_addClassEquip = {
             [_unit, "SmokeGrenades", 2] call _fnc_addGrenades;
         };
         default {
-            Warning_1("Unit class does not have class-specific items to add to loadout: %1", _typeTag);
+            Warning_1("Unit class does not have class-specific items to add to loadout: %1",_typeTag);
         };
     };
 
@@ -354,6 +353,6 @@ _unit call _fnc_addClassEquip;
 // remove backpack if empty, otherwise squad troops will throw it on the ground
 if (backpackItems _unit isEqualTo []) then { removeBackpack _unit };
 
-Verbose_3("Class %1, type %2, loadout %3", _unitType, _recruitType, str (getUnitLoadout _unit));
+Verbose_3("Class %1, type %2, loadout %3",_unitType,_recruitType,str (getUnitLoadout _unit));
 
 if (_recruitType isEqualTo 0) then { _unit setVariable ["orgLoadout", getUnitLoadout _unit, true] };

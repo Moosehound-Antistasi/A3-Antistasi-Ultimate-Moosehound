@@ -13,7 +13,7 @@
     Return Value:
     <nil>
 
-    Scope: Any
+    Scope: Server
     Environment: Scheduled
     Public: [No]
     Dependencies:
@@ -32,9 +32,12 @@ _vehicle setVariable ["LoadingCargo",true,true];
 //object string for jip
 private _objStringCargo = str _cargo splitString ":" joinString "";
 private _objStringVehicle = str _vehicle splitString ":" joinString "";
+// HR Garage preview/placement vehicles are createVehicleLocal;
+// if we try to remoteExec commands affecting them to all machines we get 'null object passed as a target to RemoteExec(Call) errors
+private _localOnly = _vehicle in [missionNamespace getVariable ["HR_GRG_previewVeh", objNull], missionNamespace getVariable ["HR_GRG_dispVehicle", objNull]];
 
 //update list of nodes on vehicle
-_updateList = {
+private _updateList = {
     params ["_vehicle", "_node"];
     private _list = _vehicle getVariable [QGVAR(Nodes),[]];
     private _index = _list find _node;
@@ -94,35 +97,42 @@ private _yEnd = _location#1;
 _cargo setVariable ["AttachmentOffset", _location];
 
 //block seats & turrets
-[_cargo, true] remoteExec ["A3A_Logistics_fnc_toggleLock", 0, "A3A_Logistics_toggleLock" + _objStringCargo];
-[_vehicle, true, [_seats, _turrets]] remoteExecCall ["A3A_Logistics_fnc_toggleLock", 0, "A3A_Logistics_toggleLock" + _objStringVehicle];
+if (_localOnly) then {
+    [_cargo, true] call A3A_Logistics_fnc_toggleLock;
+    [_vehicle, true, [_seats, _turrets]] call A3A_Logistics_fnc_toggleLock;
+} else {
+    [_cargo, true] remoteExec ["A3A_Logistics_fnc_toggleLock", 0, "A3A_Logistics_toggleLock" + _objStringCargo];
+    [_vehicle, true, [_seats, _turrets]] remoteExecCall ["A3A_Logistics_fnc_toggleLock", 0, "A3A_Logistics_toggleLock" + _objStringVehicle];
+};
 _cargo engineOn false;
 
 //break undercover
 if (_weapon && !_instant) then {
-    {_x setCaptive false;}forEach crew _vehicle;
-    player setCaptive false;
+    crew _vehicle apply { _x setCaptive false };
 };
 
 //initial attachement, hide uglyness
-_vectorUp = if (_cargo isKindOf "CAManBase") then {[0,0,0]} else {[0,0,1]};
 _location set [1, _yStart];
 _cargo hideObjectGlobal true;
-_cargo attachto [_vehicle,_location];
-[_cargo, [(_offsetAndDir#1),[0,0,1]]] remoteExecCall ["setVectorDirAndUp", owner _cargo]; //need to be done where cargo is local, command broadcast updated vector dir and up
+_cargo attachTo [_vehicle,_location];
+if (_localOnly) then {
+    _cargo setVectorDirAndUp [(_offsetAndDir#1),[0,0,1]];
+} else {
+    [_cargo, [(_offsetAndDir#1),[0,0,1]]] remoteExecCall ["setVectorDirAndUp", _cargo]; //need to be done where cargo is local, command broadcast updated vector dir and up
+};
 _cargo hideObjectGlobal false;
 
 _vehicle animateDoor ["Door_rear", 1];
 //slideing attachment
 if (_instant) then {
     _location set [1, _yEnd+0.1];
-    _cargo attachto [_vehicle,_location];
+    _cargo attachTo [_vehicle,_location];
 } else {
     private _prevTime = time;
     while {(_location#1) < _yEnd} do {
         uiSleep 0.01;
         _location = _location vectorAdd [0,time-_prevTime,0];
-        _cargo attachto [_vehicle,_location];
+        _cargo attachTo [_vehicle,_location];
         _prevTime = time;
     };
 };
@@ -137,19 +147,17 @@ _vehicle setVariable ["Cargo", _loadedCargo, true];
 [_vehicle, _cargo, nil, _instant] call A3A_Logistics_fnc_addOrRemoveObjectMass;
 
 if (_isLootcrate) then {
-    _nil = [_cargo] spawn {
-        params["_cargo"];
-        if (!isNil "_cargo" && {alive _cargo}) then {
-            private _timeOut = time + 10;
-            waitUntil {_timeOut < time};
-            _cargo allowDamage true;
-        };
-        terminate _thisScript;
-    };
+    [{ _this allowDamage true }, _cargo, 10] call CBA_fnc_waitAndExecute;
+};
+
+if (_localOnly) exitWith {
+    _vehicle animateDoor ["Door_rear", 0];
+    _vehicle setVariable ["LoadingCargo",nil];
+    nil
 };
 
 if (_weapon) then {
-        private _jipKey = "A3A_Logistics_weaponAction_" + _objStringCargo;
+    private _jipKey = "A3A_Logistics_weaponAction_" + _objStringCargo;
     [_cargo, _vehicle, _jipKey] remoteExec ["A3A_Logistics_fnc_addWeaponAction", 0, _jipKey];
 };
 _vehicle animateDoor ["Door_rear", 0];

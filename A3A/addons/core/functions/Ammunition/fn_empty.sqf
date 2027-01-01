@@ -1,15 +1,14 @@
-private _truckX = objNull;
+params[["_truckX", nil, [objNull]]];
 
-if (count _this > 0) then {
-	_truckX = _this select 0;
+if !(isNil "_truckX") then {
 	if (_truckX isKindOf "StaticWeapon") then {_truckX = objNull};
 } else {
 	private _trucksX = nearestObjects [boxX, ["Helicopter","Plane","LandVehicle","ReammoBox_F"], 20];
-	_trucksX = _trucksX select {not (_x isKindOf "StaticWeapon")};
+	_trucksX = _trucksX select { !(isObjectHidden _x) && { isNull attachedTo _x } && { !(_x isKindOf "StaticWeapon") } };
 	// Prevent trolling by hiding small UAVs near the arsenal
-	_trucksX = _trucksX select {getNumber (configFile >> "CfgVehicles" >> (typeof _x) >> "isUAV") == 0};
-	_trucksX = _trucksX - [boxX,vehicleBox];
-	if (count _trucksX < 1) then {_truckX = vehicleBox} else {_truckX = _trucksX select 0};
+	_trucksX = _trucksX select { getNumber(configOf _x >> "isUAV") == 0 };
+	_trucksX = _trucksX - [boxX, vehicleBox];
+	_truckX = _trucksX param[0, objNull, [objNull]];
 };
 
 if (isNull _truckX) exitWith {};
@@ -24,7 +23,7 @@ private _moneyEarned = 0;
 //money parse
 {
 	if(_x in arrayMoney) then {
-		_moneyIndex = arrayMoney find _x;
+		private _moneyIndex = arrayMoney find _x;
 		if(_moneyIndex != -1) then {
 			_moneyEarned = _moneyEarned + (arrayMoneyAmount select _moneyIndex);
 		};
@@ -32,11 +31,11 @@ private _moneyEarned = 0;
 } forEach _ammunition;
 
 if(_moneyEarned > 0) then {
-	_allPlayers = call BIS_fnc_listPlayers;
-    _playersCount = count _allPlayers;
+	private _allPlayers = call BIS_fnc_listPlayers;
+    private _playersCount = count _allPlayers;
     
     if(_playersCount > 0) then {
-        _incomePerPlayer = round(_moneyEarned / _playersCount);
+        private _incomePerPlayer = round(_moneyEarned / _playersCount);
         { 
         	if(side _x == teamPlayer) then {
 				[_incomePerPlayer,_x] call A3A_fnc_addMoneyPlayer;
@@ -49,7 +48,7 @@ if(_moneyEarned > 0) then {
 
 
 private _todo = _weaponsX + _ammunition + _items + _backpcks;
-private _vehName = getText (configFile >> "CfgVehicles" >> (typeof _truckX) >> "displayName");
+private _vehName = getText (configOf _truckX >> "displayName");
 
 if (count _todo < 1) exitWith
 	{

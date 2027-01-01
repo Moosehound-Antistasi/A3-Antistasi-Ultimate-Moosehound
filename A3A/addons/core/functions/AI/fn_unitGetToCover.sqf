@@ -1,7 +1,7 @@
 private _unit = _this select 0;
 
 if (isPlayer _unit) exitWith {};
-if (_unit != vehicle _unit) exitWith {};
+if (!isNull objectParent _unit) exitWith {};
 if (behaviour _unit isEqualTo "COMBAT" or {behaviour _unit isEqualTo "STEALTH"}) exitWith {};
 if !([_unit] call A3A_fnc_canFight) exitWith {};
 
@@ -10,7 +10,7 @@ private _enemy = if (count _this > 1) then {_this select 1} else {_unit findNear
 if (isNull _enemy) exitWith {};
 if (_unit distance _enemy < 300) exitWith {};
 if (random 100 < 35) then {[_unit,_unit,_enemy] call A3A_fnc_chargeWithSmoke};
-_coverX = [_unit,_enemy] call A3A_fnc_coverage;
+private _coverX = [_unit,_enemy] call A3A_fnc_coverage;
 
 if (_coverX isEqualTo []) exitWith {};
 

@@ -1,6 +1,6 @@
+#pragma hemtt ignore_variables ["_planeVeh"]
 #include "Constants.inc"
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 Info("Post Ambush Vehicle Event Init.");
 
@@ -44,9 +44,9 @@ if (_outpostPosition isEqualTo []) exitWith {
     publicVariableServer "isEventInProgress";
 };
 
-_AirDropPosition = [_outpostPosition, 100, 300, 10, 0, 10, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos; ///pos player , distance distance spwn
+private _AirDropPosition = [_outpostPosition, 100, 300, 10, 0, 10, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos; ///pos player , distance distance spwn
 
-_AirDropPositionActuall = [_AirDropPosition, 40, 100, 10, 0, 5, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
+private _AirDropPositionActuall = [_AirDropPosition, 40, 100, 10, 0, 5, 0, [], [[0,0,0],[0,0,0]]] call BIS_fnc_findSafePos;
 
 private _specOpsArray = if (_difficult) then {selectRandom (_faction get "groupSpecOpsRandom")} else {selectRandom ([_faction, "groupsTierSquads"] call SCRT_fnc_unit_flattenTier)}; 
 private _InfGroup = [_AirDropPositionActuall, _side, _specOpsArray] call A3A_fnc_spawnGroup;
@@ -77,7 +77,7 @@ private _smokes = _AirDropPosition nearObjects ["SmokeShell", 200];
 _others append _smokes;
 private _planeVeh = objNull;
 
-if(count _smokes > 0) then {
+if(_smokes isNotEqualTo []) then {
     Info("Smoke detected, spawning airplane.");
 
     private _initialPlanePosition = [
@@ -94,8 +94,8 @@ if(count _smokes > 0) then {
     private _height = random [200, 300, 400];
     private _direction = [_initialPlanePosition, _AirDropPosition] call BIS_fnc_DirTo;
 
-    _planeType = selectRandom (_faction get "vehiclesPlanesTransport");
-    _planeData = [[_initialPlanePosition select 0, _initialPlanePosition select 1, _height], _direction, _planeType, _side] call A3A_fnc_spawnVehicle;
+    private _planeType = selectRandom (_faction get "vehiclesPlanesTransport");
+    private _planeData = [[_initialPlanePosition select 0, _initialPlanePosition select 1, _height], _direction, _planeType, _side] call A3A_fnc_spawnVehicle;
     _planeVeh = _planeData select 0;
     _planeVeh setPosATL [getPosATL _planeVeh select 0, getPosATL _planeVeh select 1, _height];
     _planeVeh disableAI "TARGET";
@@ -105,7 +105,7 @@ if(count _smokes > 0) then {
     private _minAltASL = ATLToASL [_AirDropPosition select 0, _AirDropPosition select 1, 0];
     _planeVeh flyInHeightASL [(_minAltASL select 2) +100, (_minAltASL select 2) +100, (_minAltASL select 2) +100];
 
-    _planeGroup = _planeData select 2;
+    private _planeGroup = _planeData select 2;
     _groups pushBack _planeGroup;
 
     driver _planeVeh setCaptive true;
@@ -113,12 +113,12 @@ if(count _smokes > 0) then {
     private _smokes = _AirDropPosition nearObjects ["SmokeShell", 200];
     private _dropPosition = _AirDropPosition;
 
-    if(count _smokes > 0) then {
+    if(_smokes isNotEqualTo []) then {
         private _smoke = _smokes select 0;
         _dropPosition = position _smoke;
     };
 
-    _wp1 = group _planeVeh addWaypoint [_dropPosition, 0];
+    private _wp1 = group _planeVeh addWaypoint [_dropPosition, 0];
     _wp1 setWaypointType "MOVE";
     //_wp1 setWaypointSpeed "LIMITED";
     _wp1 setWaypointBehaviour "CARELESS";
@@ -138,6 +138,8 @@ waitUntil {
 };
 
 
+private _box1 = objNull;
+private _box2 = objNull;
 if(alive _planeVeh) then {
     
     private _boxType = selectRandom [
@@ -149,7 +151,7 @@ if(alive _planeVeh) then {
 
     _planeVeh allowDamage false;
     sleep 1;
-    private _box1 = [_boxType,position _planeVeh] call SCRT_fnc_common_airdropCargo;
+    _box1 = [_boxType,position _planeVeh] call SCRT_fnc_common_airdropCargo;
     _box1 enableRopeAttach true;
     _box1 allowDamage false;
     [_box1] call A3A_Logistics_fnc_addLoadAction;
@@ -165,7 +167,7 @@ if(alive _planeVeh) then {
         _faction get "ammobox"
     ] select _difficult;
 
-    private _box2 = [_box2Class,position _planeVeh] call SCRT_fnc_common_airdropCargo;
+    _box2 = [_box2Class,position _planeVeh] call SCRT_fnc_common_airdropCargo;
     _box2 enableRopeAttach true;
     _box2 allowDamage false;
     [_box2] call A3A_Logistics_fnc_addLoadAction;
@@ -184,7 +186,7 @@ if(alive _planeVeh) then {
 
     sleep 5;
     private _finalPosition = [_AirDropPosition, 3000, random 360] call BIS_fnc_relPos;
-    _wp2 = group _planeVeh addWaypoint [_finalPosition, 200];
+    private _wp2 = group _planeVeh addWaypoint [_finalPosition, 200];
     _wp2 setWaypointSpeed "FULL";
     _wp2 setWaypointType "MOVE";
     _wp2 setWaypointStatements ["true","deleteVehicle _planeVeh"];

@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 params ["_markerX"];
 //Mission: Rescue the prisoners
 if (!isServer and hasInterface) exitWith{};
@@ -8,7 +7,7 @@ private _Deserters = [];
 private _vehicles = [];
 private _groups = [];
 private _props = [];
-private _sideX = if (sidesX getVariable [_markerX, sideUnknown] == Occupants) then {Occupants} else {Invaders};
+private _sideX = [Invaders, Occupants] select (sidesX getVariable [_markerX, sideUnknown] == Occupants);
 private _faction = Faction(_sideX);
 private _difficultX = random 10 < tierWar;
 private _positionX = getMarkerPos _markerX;
@@ -31,7 +30,7 @@ for "_i" from 0 to (count _houses) - 1 do {
 	_posHouse = [_houseX] call BIS_fnc_buildingPositions;
 	if (count _posHouse > 1) then {_potentials pushBack _houseX};
 };
-if (count _potentials > 0) then {
+if (_potentials isNotEqualTo []) then {
 	_houseX = selectRandom _potentials;
 	_spawnPos = _houseX;
 	_posHouse = [_houseX] call BIS_fnc_buildingPositions;
@@ -41,12 +40,12 @@ if (count _potentials > 0) then {
 	_countX = (round random 4) + 3;
 	_spawnPos = _positionX;
 	for "_i" from 0 to _countX do {
-		_postmp = [_positionX, 5, random 360] call BIS_Fnc_relPos;
+		private _postmp = [_positionX, 5, random 360] call BIS_Fnc_relPos;
 		_posHouse pushBack _postmp;
 	};
 };
 private _taskId = "RES" + str A3A_taskCount;
-if (count _potentials > 0) then {
+if (_potentials isNotEqualTo []) then {
 	[[teamPlayer,civilian],_taskId,[format [localize "STR_A3A_Missions_RES_Deserters_task_desc",_nameDest,_displayTime],localize "STR_A3A_Missions_RES_Deserters_task_header",_markerX],_spawnPos,false,0,true,"run",true] call BIS_fnc_taskCreate;///add stringtables
 	[_taskId, "RES", "CREATED"] remoteExecCall ["A3A_fnc_taskUpdate", 2];
 } else {
@@ -63,8 +62,8 @@ private _infantrySquadArray = [
 ] select _difficultX;
 private _vehiclePatrol = "";
 private _stolenVehicle = "";
-_vehiclePatrolType = selectRandom ((_faction get "vehiclesLightArmed") + (_faction get "vehiclesMilitiaLightArmed") + (_faction get "vehiclesMilitiaAPCs") + (_faction get "vehiclesMilitiaTrucks"));
-_stolenVehicleType = if (_difficultX) then {
+private _vehiclePatrolType = selectRandom ((_faction get "vehiclesLightArmed") + (_faction get "vehiclesMilitiaLightArmed") + (_faction get "vehiclesMilitiaAPCs") + (_faction get "vehiclesMilitiaTrucks"));
+private _stolenVehicleType = if (_difficultX) then {
     selectRandom ((_faction get "vehiclesLightAPCs") +(_faction get "vehiclesLightArmed") + (_faction get "vehiclesTrucks"));
 } else {
     selectRandom ((_faction get "vehiclesLightArmed") + (_faction get "vehiclesTrucks") + (_faction get "vehiclesMilitiaLightArmed") + (_faction get "vehiclesMilitiaCars") + (_faction get "vehiclesMilitiaAPCs") + (_faction get "vehiclesMilitiaTrucks"));
@@ -118,9 +117,9 @@ private _unitTypes = [(_faction get "unitMilitiaGrunt"),(_faction get "unitMilit
 "loadouts_occ_elite_Rifleman","loadouts_occ_militia_Marksman","loadouts_occ_military_Marksman","loadouts_occ_elite_Marksman","loadouts_occ_militia_Sniper",
 "loadouts_occ_military_Sniper","loadouts_occ_elite_Sniper"];
 for "_i" from 0 to _countX do {
-	_unitRandom = selectRandom _unitTypes;
+	private _unitRandom = selectRandom _unitTypes;
 	if (_sideX == Occupants) then {
-		if (count _potentials > 0) then {
+		if (_potentials isNotEqualTo []) then {
 			
 			_unit = [_grpDeserters, _unitRandom,_spawnPos, [], 3, "NONE"] call A3A_fnc_createUnit;
 			[_unit, createHashMapFromArray [["face", selectRandom (A3A_faction_occ get "faces")], ["speaker", selectRandom (A3A_faction_occ get "voices")]]] call A3A_fnc_setIdentity;
@@ -129,7 +128,7 @@ for "_i" from 0 to _countX do {
 			[_unit, createHashMapFromArray [["face", selectRandom (A3A_faction_occ get "faces")], ["speaker", selectRandom (A3A_faction_occ get "voices")]]] call A3A_fnc_setIdentity;
 		};
 	} else {
-		if (count _potentials > 0) then {
+		if (_potentials isNotEqualTo []) then {
 			_unit = [_grpDeserters, _unitRandom, (_posHouse select _i), [], 0, "NONE"] call A3A_fnc_createUnit;
 			[_unit, createHashMapFromArray [["face", selectRandom (A3A_faction_inv get "faces")], ["speaker", selectRandom (A3A_faction_inv get "voices")]]] call A3A_fnc_setIdentity;
 		} else {
@@ -171,20 +170,24 @@ if (count _soldersPatrol <= (count (_soldersPatrol))/2) then { ///doesn't work ,
 };//sending QRF if things didn't go well for patrol group	
 	
 //};
-waitUntil {sleep 1; {alive _x} count _Deserters == 0 or {{(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 50)} count _Deserters > 0}};
-private _bonus = if (_difficultX) then {2} else {1};
-if ({alive _x} count _Deserters == 0) then {
+waitUntil {sleep 1; _Deserters findIf {alive _x} == -1 or {{(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 50)} count _Deserters > 0}};
+private _bonus = [1, 2] select (_difficultX);
+if (_Deserters findIf {alive _x} == -1) then {
 	[_taskId, "RES", "FAILED"] call A3A_fnc_taskSetState;
 	{[_x,false] remoteExec ["setCaptive",0,_x]; _x setCaptive false} forEach _Deserters;
-	[-10*_bonus,theBoss] call A3A_fnc_addScorePlayer;
+	[-5*_bonus,theBoss] call A3A_fnc_addScorePlayer;
 } else {
 	sleep 5;
 	[_taskId, "RES", "SUCCEEDED"] call A3A_fnc_taskSetState;
+
+	private _hrMultiplier = overallHRGain / 100;
+	private _invertedMultiplier = 2 - _hrMultiplier; 
+
 	_countX = {(alive _x) and (_x distance getMarkerPos respawnTeamPlayer < 150)} count _Deserters;
-	_hr = 2 * (_countX);
-	_resourcesFIA = 100 * _countX*_bonus;
+	private _hr = ceil((2 * _countX) * _invertedMultiplier);
+	private _resourcesFIA = 100 * _countX*_bonus;
 	[_hr,_resourcesFIA] remoteExec ["A3A_fnc_resourcesFIA",2];
-	[0,10*_bonus,_positionX] remoteExec ["A3A_fnc_citySupportChange",2];
+	[0,5*_bonus,_positionX] remoteExec ["A3A_fnc_citySupportChange",2];
 	[Occupants, -(_countX * 1.5), 90] remoteExec ["A3A_fnc_addAggression",2];
 	{
 		[_countX, _x] call A3A_fnc_addScorePlayer;
@@ -200,7 +203,7 @@ if ({alive _x} count _Deserters == 0) then {
 	private _bonusAmount = round (_countX*_bonus/2);
 	[_bonusAmount,theBoss] call A3A_fnc_addScorePlayer;
     [(_bonusAmount*10),theBoss, true] call A3A_fnc_addMoneyPlayer;
-	{[_x] join _grpDeserters; [_x] orderGetin false} forEach _Deserters;
+	{[_x] join _grpDeserters; [_x] orderGetIn false} forEach _Deserters;
 };
 sleep 60;
 private _items = [];

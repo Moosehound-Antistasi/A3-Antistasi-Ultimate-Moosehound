@@ -1,12 +1,11 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 if (!isServer) exitWith {
     Error("Miscalled server-only function");
 };
 
 params ["_playerId", "_unit"];
 
-Info_2("Resetting player data for ID %1, unit %2", _playerId, _unit);
+Info_2("Resetting player data for ID %1, unit %2",_playerId,_unit);
 
 // Don't restore more money than this player had previously
 private _money = initialPlayerMoney;

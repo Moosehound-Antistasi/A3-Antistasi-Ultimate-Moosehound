@@ -45,7 +45,7 @@ switch (_itemCategory) do {
 		{
 			if (count (_x select 0) > 0) then {
 				if ((_x select 1) isEqualTo []) then {
-					_compatibleWeaponItems = ((_x select 0) call HALs_store_fnc_getCompatibleItems) apply {toLower _x};
+					private _compatibleWeaponItems = ((_x select 0) call HALs_store_fnc_getCompatibleItems) apply {toLower _x};
 
 					_canAdd = _classname in _compatibleWeaponItems;
 				};
@@ -61,11 +61,11 @@ switch (_itemCategory) do {
 
 	case "Item": {
 		switch (_itemType) do {
-			case "AccessoryMuzzle",
-			case "AccessoryPointer",
-			case "AccessorySights",
+			case "AccessoryMuzzle";
+			case "AccessoryPointer";
+			case "AccessorySights";
 			case "AccessoryBipod": {
-				_attachmentSlotIndex = switch (_itemType) do {
+				private _attachmentSlotIndex = switch (_itemType) do {
 					case "AccessoryMuzzle": {0};
 					case "AccessoryPointer": {1};
 					case "AccessorySights": {2};
@@ -75,7 +75,7 @@ switch (_itemCategory) do {
 				{
 					if (count (_x select 0) > 0) then {
 						if (((_x select 1) select _attachmentSlotIndex) isEqualTo "") then {
-							_compatibleWeaponItems = ((_x select 0) call HALs_store_fnc_getCompatibleItems) apply {toLower _x};
+							private _compatibleWeaponItems = ((_x select 0) call HALs_store_fnc_getCompatibleItems) apply {toLower _x};
 
 							_canAdd = _classname in _compatibleWeaponItems;
 						};
@@ -90,8 +90,8 @@ switch (_itemCategory) do {
 			};
 
 			case "NVGoggles": {_canAdd = (hmd _unit) isEqualTo ""};
-			case "Glasses",
-			case "LaserDesignator",
+			case "Glasses";
+			case "LaserDesignator";
 			case "Binocular": {_canAdd = (binocular _unit) isEqualTo ""};
 			default {
 				_canAdd = !(_classname in (assignedItems _unit apply {toLower _x}))

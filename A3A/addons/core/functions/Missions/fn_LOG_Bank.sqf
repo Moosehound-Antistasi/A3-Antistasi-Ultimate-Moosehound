@@ -1,5 +1,4 @@
 #include "..\..\script_component.hpp"
-FIX_LINE_NUMBERS()
 //Mission: Logistics bank mission
 
 params ["_bank"];
@@ -33,7 +32,7 @@ private _truckX = _bankVehicleClass createVehicle _pos;
 _truckX setVariable ["destinationX", _nameDest, true];
 _truckX addEventHandler ["GetIn", {
 	if (_this select 1 == "driver") then {
-		_textX = format [localize "STR_hints_LOG_objective",(_this select 0) getVariable "destinationX"];
+		private _textX = format [localize "STR_hints_LOG_objective",(_this select 0) getVariable "destinationX"];
 		[localize "STR_hints_LOG_Bank_header", _textX] remoteExecCall ["A3A_fnc_customHint", _this select 2];
 	};
 }];
@@ -86,7 +85,7 @@ if (dateToNumber date > _dateLimitNum || !alive _truckX) then {
     private _countX = 120 * _bonus;
     private _reveal = [_positionX, Occupants] call A3A_fnc_calculateSupportCallReveal;
     [Occupants, _truckX, _positionX, 4, _reveal] remoteExec ["A3A_fnc_requestSupport", 2];
-    [10 * _bonus, -20 * _bonus, _markerX] remoteExec ["A3A_fnc_citySupportChange", 2];
+    [10 * _bonus, 0, _markerX] remoteExec ["A3A_fnc_citySupportChange", 2];
     ["TaskFailed", ["", format [localize "STR_A3A_fn_mission_log_bank_alert", _nameDest]]] remoteExec ["BIS_fnc_showNotification", Occupants];
 
     // Removing disguise from players

@@ -131,6 +131,8 @@ class CfgFunctions {
 			class build_saveConstruction {};
 			class build_updateConstruction {};
 			class build_removeConstruction {};
+			class build_trimConstructions {};
+			class build_initZeusPersistence {};
 		};
 
 		class Location {
@@ -176,6 +178,8 @@ class CfgFunctions {
 			class ui_setRebuildAssetMode {};
 			class ui_setEstablishOutpostMode {};
 			class ui_setAssignRivalsAttackLocationMode {};
+
+			class ui_respawnPetros {};
 
 			class ui_setOutpostCost {};
 			class ui_setMinefieldCost {};

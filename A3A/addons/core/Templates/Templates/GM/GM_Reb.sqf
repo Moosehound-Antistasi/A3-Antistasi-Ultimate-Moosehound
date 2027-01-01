@@ -1,3 +1,5 @@
+#pragma hemtt ignore_variables ["_fnc_saveNames","_fnc_createLoadoutData","_fnc_copyLoadoutData","_fnc_generateAndSaveUnitsToTemplate","_fnc_saveToTemplate"]
+
 ///////////////////////////
 //   Rebel Information   //
 ///////////////////////////
@@ -80,7 +82,7 @@ if (A3A_hasTFARBeta && startWithLongRangeRadio) then {_initialRebelEquipment app
 _initialRebelEquipment append ["Chemlight_blue","Chemlight_green","Chemlight_red","Chemlight_yellow"];
 ["initialRebelEquipment", _initialRebelEquipment] call _fnc_saveToTemplate;
 
-_rebUniforms = [
+private _rebUniforms = [
     "gm_gc_army_uniform_soldier_80_blk", 
     "gm_ge_uniform_soldier_tshirt_90_flk", 
     "gm_ge_uniform_soldier_tshirt_90_oli",
@@ -98,12 +100,12 @@ _rebUniforms = [
 
 private _dlcUniforms = [];
 
-if (allowDLCEnoch) then {_dlcUniforms append [
+if ("enoch" in A3A_enabledDLC) then {_dlcUniforms append [
     "U_I_L_Uniform_01_camo_F"
 ];
 };
 
-if (allowDLCExpansion) then {_dlcUniforms append [
+if ("expansion" in A3A_enabledDLC) then {_dlcUniforms append [
     "U_I_C_Soldier_Bandit_4_F",
     "U_I_C_Soldier_Bandit_1_F",
     "U_I_C_Soldier_Bandit_2_F",

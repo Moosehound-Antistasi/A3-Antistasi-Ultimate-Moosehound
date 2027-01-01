@@ -11,7 +11,7 @@ if !(_carry getVariable ["incapacitated",false]) exitWith {
 if !(isNull attachedTo _carry) exitWith {
 	[localize  "STR_A3A_revive_carry_header", format [localize "STR_A3A_revive_transported",name _carry]] call A3A_fnc_customHint;
 };
-if (call A3A_fnc_isCarrying) exitWith {[_titleStr, format [localize "STR_A3A_fn_revive_carry_already",name _carry]] call A3A_fnc_customHint;};
+if (call A3A_fnc_isCarrying) exitWith {[localize  "STR_A3A_revive_carry_header", format [localize "STR_A3A_fn_revive_carry_already",name _carry]] call A3A_fnc_customHint;};
 
 if (captive _carrier) then {
 	_carrier setCaptive false
@@ -24,8 +24,8 @@ _carry setVariable ["helped",_carrier,true];
 [_carry,"remove"] remoteExec ["A3A_fnc_flagaction",0,_carry];
 _carry attachTo [_carrier, [0,1.1,0.092]];
 _carry setDir 180;
-_timeOut = time + 60;
-_action = _carrier addAction [format [localize "STR_antistasi_actions_release_carry",name _carry], {_this#0 setVariable ["A3A_cancelCarry", true]},nil,0,false,true,"","(isPlayer _this) and (_this == _this getVariable ['owner',objNull])"];
+private _timeOut = time + 60;
+private _action = _carrier addAction [format [localize "STR_antistasi_actions_release_carry",name _carry], {_this#0 setVariable ["A3A_cancelCarry", true]},nil,0,false,true,"","(isPlayer _this) and (_this == _this getVariable ['owner',objNull])"];
 
 waitUntil {sleep 0.5; 
 	(!alive _carry) or 
@@ -33,7 +33,7 @@ waitUntil {sleep 0.5;
 	!(_carry getVariable ["incapacitated",false]) or
 	(_carrier getVariable ["A3A_cancelCarry", false]) or
 	(time > _timeOut) or
-	(vehicle _carrier != _carrier)
+	(!isNull objectParent _carrier)
 };
 
 [] call SCRT_fnc_misc_updateRichPresence;

@@ -1,5 +1,4 @@
 #include "..\defines.inc"
-FIX_LINE_NUMBERS()
 
 params ["_markerX"];
 
@@ -29,7 +28,7 @@ private _veh = objNull;
 
 //overriden static position and direction
 private _staticPositionInfo = staticPositions getVariable [_markerX, []];
-if (!(_staticPositionInfo isEqualTo [])) then {
+if (_staticPositionInfo isNotEqualTo []) then {
     private _staticPosition = _staticPositionInfo select 0;
     private _staticDirection = _staticPositionInfo select 1;
     _veh = createVehicle [_aaClass, _positionX, [], 0, "CAN_COLLIDE"];
@@ -61,19 +60,19 @@ _groupX setCombatMode "YELLOW";
 
 [_veh, teamPlayer] call A3A_fnc_AIVEHinit;
 
-["locationSpawned", [_markerX, "RebelAaEmpl", true]] call EFUNC(Events,triggerEvent);
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "RebelAaEmpl", true]] call FUNCMAIN(triggerLocalEvent);
 
 waitUntil {
 	sleep 1; 
 	((spawner getVariable _markerX == 2)) or 
-	({alive _x} count units _groupX == 0) or (!(_markerX in aapostsFIA))
+	(units _groupX findIf {alive _x} == -1) or (!(_markerX in aapostsFIA))
 };
 
-if ({alive _x} count units _groupX == 0) then {
+if (units _groupX findIf {alive _x} == -1) then {
 	aapostsFIA = aapostsFIA - [_markerX]; publicVariable "aapostsFIA";
 	markersX = markersX - [_markerX]; publicVariable "markersX";
 	sidesX setVariable [_markerX,nil,true];
-	_nul = [5,-5,_positionX] remoteExec ["A3A_fnc_citySupportChange",2];
+	[5,0,_positionX] remoteExec ["A3A_fnc_citySupportChange",2];
 	deleteMarker _markerX;
 	["TaskFailed", ["", (localize "STR_notifiers_emplacement_lost")]] remoteExec ["BIS_fnc_showNotification", 0];
 };
@@ -84,13 +83,10 @@ if (!isNull _veh) then {
     deleteVehicle _veh;
 };
 
-{ 
-    deleteVehicle _x 
-} forEach units _groupX;
+deleteVehicle units _groupX;
 deleteGroup _groupX;
+deleteVehicle _props;
 
-{
-	deleteVehicle _x;
-} forEach _props;
+[CBA_EVENT_SERVER_SPAWN_LOCATION, [_markerX, "RebelAaEmpl", false]] call FUNCMAIN(triggerLocalEvent);
 
-["locationSpawned", [_markerX, "RebelAaEmpl", false]] call EFUNC(Events,triggerEvent);
+nil;
