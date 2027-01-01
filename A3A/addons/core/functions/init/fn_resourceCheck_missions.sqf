@@ -6,8 +6,8 @@ if (!isServer) exitWith {
 private _rivalsTaskChance = 5;
 private _traderTaskChance = 5;
 
-private _missionChance = 5 * A3A_activePlayerCount;
-if ((!bigAttackInProgress) and (random 100 < _missionChance)) then {[] spawn A3A_fnc_missionRequest};
+//private _missionChance = 5 * A3A_activePlayerCount;
+//if ((!bigAttackInProgress) and (random 100 < _missionChance)) then {[] spawn A3A_fnc_missionRequest};
 
 // sleep 3;
 
