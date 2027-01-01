@@ -268,10 +268,6 @@ if (random 100 <= 75) then {
 
     switch (true) do {
         case (_site in citiesX): {
-            [0, 10, _position] remoteExec ["A3A_fnc_citySupportChange",2];
-            [Occupants, 10, 30] remoteExec ["A3A_fnc_addAggression",2];
-            [Invaders, 10, 30] remoteExec ["A3A_fnc_addAggression",2];
-
             private _destroyedSite = destroyedSites find _site;
             if (_destroyedSite != -1) then {
                 destroyedSites deleteAt(_destroyedSite);
@@ -283,6 +279,10 @@ if (random 100 <= 75) then {
                 ["STR_notifiers_rebuild_assets_nothing_to_rebuild", _nameDest] call _rebuildFail;
                 [0, _cost] remoteExec ["A3A_fnc_resourcesFIA", 2];
             };
+
+            [0, 10, _position] remoteExec ["A3A_fnc_citySupportChange",2];
+            [Occupants, 10, 30] remoteExec ["A3A_fnc_addAggression",2];
+            [Invaders, 10, 30] remoteExec ["A3A_fnc_addAggression",2];
 
             ["STR_notifiers_rebuild_assets_success"] call _rebuildSuccess;
         };
