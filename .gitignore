@@ -43,3 +43,6 @@ Tools/csvparser/xlsx2csv/*.csv
 Tools/ValidationResults.txt
 Tools/ValidationTemplates.txt
 /Tools/csvparser/output
+
+#HEMTT binary
+hemtt.exe
