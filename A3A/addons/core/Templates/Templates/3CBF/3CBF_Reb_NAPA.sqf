@@ -167,9 +167,9 @@ private _rebUniforms = [
 
 private _dlcUniforms = [];
 
-if (_hasArtOfWar) then {
-  #include "..\DLC_content\gear\Artofwar\Vanilla_FIA.sqf"
-};
+//if (_hasArtOfWar) then {
+//  #include "..\DLC_content\gear\Artofwar\Vanilla_FIA.sqf"
+//};
 if (isClass (configfile >> "CfgPatches" >> "VSM_Multicam_Config")) then {
 	#include "..\MOD_content\VSM\VSM_Reb_Uniforms.sqf"
 	

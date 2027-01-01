@@ -31,7 +31,7 @@
         flagTexture = "x\A3A\addons\drift91_moosestasi\textures\flags\Flag_Moose_CO.paa";
         name = "3CBF MHG";
         file = "3CBF_Reb_MHG";
-        description = Run thy shit, G.;
+        description = "Run thy shit, G.";
     };
 
     class 3CBF_CCM : 3CBF_Base

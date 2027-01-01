@@ -2,7 +2,7 @@ class CfgPatches
 {
 	class Drift91_Moosestasi
 	{
-		units[]={"Flag_FIA_F", "Flag_NAP"};
+		units[]={"D91_Flag_FIA_F", "D91_Flag_NAP", "D91_Flag_MHG"};
 		weapons[]={};
 		requiredVersion=0.1;
 		requiredAddons[]={"A3_Data_F", "A3_Structures_F_Mil_Flags", "A3_Ui_F"};

@@ -15,11 +15,7 @@ class CfgPatches
 
 class CfgFaces
 {
-	class Default
-	{
-		class Custom;
-	};
-
+	class Default;
 	class Man_A3: Default
 	{
 		class WhiteHead_09;
