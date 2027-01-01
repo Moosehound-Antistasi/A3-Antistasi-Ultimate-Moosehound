@@ -1,7 +1,7 @@
 ::@echo off
 cd /d "%~dp0"
 
-git clean -fdxq && git reset --hard
+git clean -fdxq -e hemtt.exe && git reset --hard
 
 
 ::RD /S /Q "P:\A3A"
@@ -15,6 +15,6 @@ git clean -fdxq && git reset --hard
 ::powershell -file "buildAddons.ps1"
 ::cd ..\..
 
-pwsh -file ".\Tools\hemtt-check.ps1"
+pwsh -file ".\Tools\hemtt-check.ps1" -hemtt ".\Tools\hemtt.exe"
 
 pause
