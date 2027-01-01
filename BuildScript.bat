@@ -11,8 +11,10 @@ git clean -fdxq && git reset --hard
 ::ArmaScriptCompiler.exe
 ::cd ..\..
 
-cd ".\Tools\Builder"
-powershell -file "buildAddons.ps1"
-cd ..\..
+::cd ".\Tools\Builder"
+::powershell -file "buildAddons.ps1"
+::cd ..\..
+
+pwsh -file ".\Tools\hemtt-check.ps1"
 
 pause
