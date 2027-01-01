@@ -22,6 +22,8 @@ Author:
 ---------------------------------------------------------------------------- */
 Trace_1(QFUNCMAIN(postmortem),_this);
 
+// Hard kill for Moosehound Edition
+if (true) exitWith {};
 if !(isServer) exitWith { _this remoteExecCall[QFUNCMAIN(postmortem), 2] };
 
 if !assert(params[
